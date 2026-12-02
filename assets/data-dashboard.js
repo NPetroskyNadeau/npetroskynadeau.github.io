@@ -2452,7 +2452,7 @@ function panelHtml(cat) {
     }
     return '<section class="dashboard-panel" id="panel-' + cat.id + '" role="tabpanel" ' +
         'aria-labelledby="tab-' + cat.id + '" tabindex="0" hidden>' +
-        '<h2 class="dashboard-panel-heading">' + cat.heading + '</h2>' +
+        '<h1 class="dashboard-panel-heading">' + cat.heading + '</h1>' +
         (cat.subtitle ? '<p class="dashboard-panel-subtitle">' + cat.subtitle + '</p>' : '') +
         body +
         '</section>';
@@ -3068,6 +3068,7 @@ function activate(catId, fromHash) {
         panel.hidden = !on;
         tab.setAttribute('aria-selected', on ? 'true' : 'false');
         tab.tabIndex = on ? 0 : -1;
+        document.getElementById('choice-' + c.id).setAttribute('aria-current', on ? 'true' : 'false');
     });
     // lazily build charts on first activation (Chart.js needs a visible canvas).
     // Skip categories that are pending OR whose data failed to load (rendered as
@@ -3084,11 +3085,6 @@ function activate(catId, fromHash) {
             entryCharts(pe).forEach(function (c) { c.resize(); });
         });
     }
-    // keep the active tab in view on the horizontally-scrolling mobile tab row
-    var activeTab = document.getElementById('tab-' + catId);
-    if (activeTab && activeTab.scrollIntoView) {
-        try { activeTab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { activeTab.scrollIntoView(); }
-    }
     if (!fromHash) history.replaceState(null, '', '#' + catId);
     ga('select_category', { category: catId, page: 'data' });
 }
@@ -3101,6 +3097,31 @@ function initTabs() {
             'aria-controls="panel-' + c.id + '" aria-selected="false" tabindex="-1">' + c.tab +
             (soon ? '<span class="tab-soon-badge">soon</span>' : '') + '</button>';
     }).join('');
+    var choices = document.getElementById('topicChoices');
+    var trigger = document.getElementById('topicTrigger');
+    CATEGORIES.forEach(function (category) {
+        var choice = document.createElement('button');
+        choice.type = 'button';
+        choice.id = 'choice-' + category.id;
+        choice.textContent = category.tab;
+        choice.addEventListener('click', function () {
+            choices.hidePopover();
+            activate(category.id);
+            trigger.focus({ preventScroll: true });
+            window.scrollTo(0, 0);
+        });
+        choices.appendChild(choice);
+    });
+    choices.addEventListener('beforetoggle', function (event) {
+        if (event.newState === 'open') {
+            var bounds = trigger.getBoundingClientRect();
+            choices.style.top = (bounds.bottom + 4) + 'px';
+            choices.style.right = (document.documentElement.clientWidth - bounds.right) + 'px';
+        }
+    });
+    window.addEventListener('resize', function () {
+        if (choices.matches(':popover-open')) choices.hidePopover();
+    });
     var tabs = Array.prototype.slice.call(row.querySelectorAll('.dashboard-tab'));
     tabs.forEach(function (tab, i) {
         tab.addEventListener('click', function () { activate(CATEGORIES[i].id); });
@@ -3294,6 +3315,7 @@ function init() {
         var parsed = parseHash(location.hash);
         var category = CATEGORIES.find(function (c) { return c.id === parsed.id; });
         var previous = activeId;
+        document.getElementById('dataHero').hidden = !!category;
         document.getElementById('dataCatalog').hidden = !!category;
         document.getElementById('dashboardTabs').hidden = !category;
         document.getElementById('dataDetail').hidden = !category;
@@ -3305,7 +3327,8 @@ function init() {
         activate(category.id, true);
         if (Object.keys(parsed.params).length && built[category.id]) applyViewState(category, parsed.params);
         if (event || document.activeElement.closest('#dataCatalog')) {
-            document.getElementById('tab-' + category.id).focus({ preventScroll: true });
+            var tab = document.getElementById('tab-' + category.id);
+            (tab.offsetWidth ? tab : document.getElementById('topicTrigger')).focus({ preventScroll: true });
         }
     }
     window.addEventListener('hashchange', showRequestedView);

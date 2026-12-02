@@ -6,7 +6,7 @@
     <meta name="description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, and the CPS flows into and out of unemployment.">
     <title>Data - Nicolas Petrosky-Nadeau</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="assets/data-dashboard.css?v=9.5.1">
+    <link rel="stylesheet" href="assets/data-dashboard.css?v=9.6">
 
     <!-- Google Analytics 4 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y1XR01WLXJ"></script>
@@ -51,10 +51,10 @@
         </div>
     </header>
 
-    <section class="hero hero-compact hero-insights">
+    <section class="hero hero-compact hero-insights" id="dataHero">
         <div class="container hero-insights-row">
             <h1>Data</h1>
-            <p class="dashboard-hero-tagline">Interactive labor market estimates from ongoing research</p>
+            <p class="dashboard-hero-tagline">Explore labor market estimates and download the data.</p>
         </div>
     </section>
 
@@ -105,6 +105,9 @@
     <!-- Sticky topic tabs -->
     <nav class="dashboard-tabs" id="dashboardTabs" hidden aria-label="Data categories">
         <div class="container">
+            <a class="catalog-return" href="data.html">← All data topics</a>
+            <button class="topic-trigger" id="topicTrigger" type="button" popovertarget="topicChoices">Change topic <span aria-hidden="true">▾</span></button>
+            <div id="topicChoices" popover="auto" aria-label="Choose a data topic"></div>
             <div class="dashboard-tabs-row" role="tablist" id="dashboardTabsRow">
                 <!-- tab buttons injected by JS -->
             </div>
@@ -113,7 +116,6 @@
 
     <main class="data-page dashboard-main" id="dataDetail" hidden>
         <div class="container">
-            <a class="catalog-return" href="data.html">← All data topics</a>
             <div id="dashboardPanels">
                 <!-- category panels injected by JS -->
             </div>
@@ -168,7 +170,7 @@
     <script src="assets/data/urate_flows_data.js"></script>
 
     <!-- Dashboard shell + category registry -->
-    <script src="assets/data-dashboard.js"></script>
+    <script src="assets/data-dashboard.js?v=9.6"></script>
     </template>
     <script>
         function loadRequestedDashboard() {
@@ -177,6 +179,7 @@
                 .some(card => card.hash === '#' + slug);
             const template = document.getElementById('dashboardScripts');
             if (!template) return;
+            document.getElementById('dataHero').hidden = requested;
             document.getElementById('dataCatalog').hidden = requested;
             document.getElementById('dashboardLoading').hidden = !requested;
             if (!requested || template.dataset.loading) return;
@@ -185,11 +188,12 @@
                 const script = document.createElement('script');
                 script.async = false;
                 script.src = source.getAttribute('src');
-                if (script.src.endsWith('/data-dashboard.js')) {
+                if (new URL(script.src).pathname.endsWith('/data-dashboard.js')) {
                     script.onerror = () => {
                         window.removeEventListener('hashchange', loadRequestedDashboard);
                         document.getElementById('dashboardLoading').textContent =
                             'The dashboard could not load. Reload the page to try again.';
+                        document.getElementById('dataHero').hidden = false;
                         document.getElementById('dataCatalog').hidden = false;
                     };
                 }
