@@ -618,3 +618,22 @@
 .dashboard-plot.dashboard-plot-panel { min-height: 280px; }
 .dashboard-figure .dash-range-wrapper { margin-top: 0.25rem; }
 .dashboard-figure .dashboard-rec-note { margin-top: 0.25rem; }
+
+/* Data directory uses the same card typography and borders as Insights. */
+.data-catalog { padding: 2rem 0 3rem; }
+.data-catalog .ins-grid { grid-auto-rows: 1fr; }
+@media (min-width: 1050px) {
+    .data-catalog .ins-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.data-catalog .ins-card { overflow: hidden; padding: 0 0 1.15rem; }
+.catalog-chart { display: block; width: 100%; height: auto; border-bottom: 1px solid #e2e6ec; }
+.data-catalog .ins-card > div { padding: .55rem 1.15rem .7rem; }
+.data-catalog .ins-card-title { font-size: 1.3rem; text-wrap: balance; }
+.catalog-question { margin: .35rem 0 .55rem; color: #33465b; font-size: 1rem; font-weight: 500; line-height: 1.4; }
+.catalog-link, .catalog-return { color: #2c5aa0; font-weight: 600; font-size: .94rem; }
+.catalog-link { margin: auto 1.15rem 0; }
+.catalog-return { display: inline-block; margin: .75rem 0; }
+.data-catalog .ins-card:focus-visible { outline: 3px solid #2c5aa0; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .data-catalog .ins-card { transform: none; transition: none; }
+}

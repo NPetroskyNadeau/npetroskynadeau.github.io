@@ -58,8 +58,52 @@
         </div>
     </section>
 
+    <p id="dashboardLoading" class="container" role="status" hidden>Loading dashboard…</p>
+
+    <main class="data-catalog" id="dataCatalog">
+  <div class="container">
+  <div class="ins-grid">
+    <a class="ins-card" href="#unemployment-benchmarks" aria-labelledby="topic-0 question-0">
+      <img class="catalog-chart" src="assets/charts/data-tiles/unemployment-benchmarks.png" width="1272" height="552" alt="Actual U.S. unemployment alongside the stable-price and longer-run benchmarks.">
+      <div><h2 class="ins-card-title" id="topic-0">Unemployment Benchmarks</h2>
+        <p class="catalog-question" id="question-0">How tight is the labor market?</p>
+        <p class="ins-card-takeaway">Compare unemployment with its stable-price and longer-run benchmarks in the United States and Canada.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="ins-card" href="#breakeven-payrolls" aria-labelledby="topic-1 question-1">
+      <img class="catalog-chart" src="assets/charts/data-tiles/breakeven-payrolls.png" width="1272" height="552" alt="Monthly U.S. payroll gains alongside the short-run breakeven estimate.">
+      <div><h2 class="ins-card-title" id="topic-1">Breakeven Payrolls</h2>
+        <p class="catalog-question" id="question-1">How many new jobs keep unemployment steady?</p>
+        <p class="ins-card-takeaway">Compare monthly job gains with the breakeven pace in the United States and Canada.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="ins-card" href="#labor-force-trends" aria-labelledby="topic-2 question-2">
+      <img class="catalog-chart" src="assets/charts/data-tiles/labor-force-trends.png" width="1272" height="552" alt="U.S. labor force levels, with a dashed projection through 2035.">
+      <div><h2 class="ins-card-title" id="topic-2">Labor Force Trends</h2>
+        <p class="catalog-question" id="question-2">How large will the U.S. labor force be in 2035?</p>
+        <p class="ins-card-takeaway">Trace the underlying trends in labor force size and participation, and explore demographic projections through 2035.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="ins-card" href="#aging-participation" aria-labelledby="topic-3 question-3">
+      <img class="catalog-chart" src="assets/charts/data-tiles/aging-participation.png" width="1272" height="552" alt="Actual U.S. labor force participation and the counterfactual rate holding the age mix fixed at its January 2000 level.">
+      <div><h2 class="ins-card-title" id="topic-3">Demographic Composition</h2>
+        <p class="catalog-question" id="question-3">How much does an aging population change participation?</p>
+        <p class="ins-card-takeaway">Hold the age and sex mix fixed to see how much of the change in U.S. participation comes from shifts in population shares.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="ins-card" href="#unemployment-flows" aria-labelledby="topic-4 question-4">
+      <img class="catalog-chart" src="assets/charts/data-tiles/unemployment-flows.png" width="1272" height="552" alt="Monthly U.S. unemployment exits split between finding work and leaving the labor force.">
+      <div><h2 class="ins-card-title" id="topic-4">Unemployment Flows</h2>
+        <p class="catalog-question" id="question-4">Are more people entering unemployment or fewer leaving?</p>
+        <p class="ins-card-takeaway">Track U.S. flows into and out of unemployment and see how each contributes to the unemployment rate.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+  </div>
+</main>
+
     <!-- Sticky topic tabs -->
-    <nav class="dashboard-tabs" id="dashboardTabs" aria-label="Data categories">
+    <nav class="dashboard-tabs" id="dashboardTabs" hidden aria-label="Data categories">
         <div class="container">
             <div class="dashboard-tabs-row" role="tablist" id="dashboardTabsRow">
                 <!-- tab buttons injected by JS -->
@@ -67,13 +111,16 @@
         </div>
     </nav>
 
-    <main class="data-page dashboard-main">
+    <main class="data-page dashboard-main" id="dataDetail" hidden>
         <div class="container">
+            <a class="catalog-return" href="data.html">← All data topics</a>
             <div id="dashboardPanels">
                 <!-- category panels injected by JS -->
             </div>
         </div>
     </main>
+
+
 
     <footer>
         <div class="container">
@@ -104,6 +151,7 @@
         </div>
     </footer>
 
+    <template id="dashboardScripts">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
     <!-- Plotly: charts with renderer:'plotly' (stage 1 = Breakeven Payrolls, 2026-11-10). Same build as the Insights posts. -->
@@ -121,5 +169,54 @@
 
     <!-- Dashboard shell + category registry -->
     <script src="assets/data-dashboard.js"></script>
+    </template>
+    <script>
+        function loadRequestedDashboard() {
+            const slug = location.hash.slice(1).split('?')[0];
+            const requested = Array.from(document.querySelectorAll('#dataCatalog .ins-card'))
+                .some(card => card.hash === '#' + slug);
+            const template = document.getElementById('dashboardScripts');
+            if (!template) return;
+            document.getElementById('dataCatalog').hidden = requested;
+            document.getElementById('dashboardLoading').hidden = !requested;
+            if (!requested || template.dataset.loading) return;
+            template.dataset.loading = 'true';
+            template.content.querySelectorAll('script[src]').forEach(source => {
+                const script = document.createElement('script');
+                script.async = false;
+                script.src = source.getAttribute('src');
+                if (script.src.endsWith('/data-dashboard.js')) {
+                    script.onerror = () => {
+                        window.removeEventListener('hashchange', loadRequestedDashboard);
+                        document.getElementById('dashboardLoading').textContent =
+                            'The dashboard could not load. Reload the page to try again.';
+                        document.getElementById('dataCatalog').hidden = false;
+                    };
+                }
+                document.body.appendChild(script);
+            });
+        }
+        window.addEventListener('hashchange', loadRequestedDashboard);
+        loadRequestedDashboard();
+
+        // page engagement + scroll depth (parity with existing data.html)
+        var t0 = Date.now();
+        window.addEventListener('beforeunload', function () {
+            gtag('event', 'page_engagement', { time_seconds: Math.round((Date.now() - t0) / 1000), page: 'data' });
+        });
+        var depths = [25, 50, 75, 100], tracked = [];
+        window.addEventListener('scroll', function () {
+            var p = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100);
+            depths.forEach(function (d) { if (p >= d && tracked.indexOf(d) < 0) { tracked.push(d); gtag('event', 'scroll_depth', { percent: d, page: 'data' }); } });
+        });
+
+        // mobile dropdown (reused from other pages)
+        var dd = document.querySelector('.dropdown');
+        if (dd) {
+            dd.querySelector('a').addEventListener('click', function (e) {
+                if (window.innerWidth <= 768) { e.preventDefault(); dd.classList.toggle('open'); }
+            });
+        }
+    </script>
 </body>
 </html>

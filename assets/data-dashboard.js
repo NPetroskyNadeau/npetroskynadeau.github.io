@@ -3288,14 +3288,28 @@ function init() {
     window.addEventListener('resize', positionTabs);
 
     // deep-link: #category-id  or  #category-id?c=US&v=lfpr&r=25-100
-    var parsed = parseHash(location.hash);
-    var start = CATEGORIES.find(function (c) { return c.id === parsed.id; });
-    var startId = start ? start.id : CATEGORIES[0].id;
-    activate(startId, true);
-    // restore country / view / range once the panel's charts exist
-    if (start && Object.keys(parsed.params).length && built[startId]) {
-        applyViewState(start, parsed.params);
+    document.getElementById('dashboardScripts').remove();
+    document.getElementById('dashboardLoading').hidden = true;
+    function showRequestedView(event) {
+        var parsed = parseHash(location.hash);
+        var category = CATEGORIES.find(function (c) { return c.id === parsed.id; });
+        var previous = activeId;
+        document.getElementById('dataCatalog').hidden = !!category;
+        document.getElementById('dashboardTabs').hidden = !category;
+        document.getElementById('dataDetail').hidden = !category;
+        if (!category) {
+            activeId = null;
+            if (previous) document.querySelector('#dataCatalog a[href="#' + previous + '"]').focus();
+            return;
+        }
+        activate(category.id, true);
+        if (Object.keys(parsed.params).length && built[category.id]) applyViewState(category, parsed.params);
+        if (event || document.activeElement.closest('#dataCatalog')) {
+            document.getElementById('tab-' + category.id).focus({ preventScroll: true });
+        }
     }
+    window.addEventListener('hashchange', showRequestedView);
+    showRequestedView();
 
     window.addEventListener('resize', function () {
         if (!activeId || !built[activeId]) return;
@@ -3309,24 +3323,7 @@ function init() {
         });
     });
 
-    // page engagement + scroll depth (parity with existing data.html)
-    var t0 = Date.now();
-    window.addEventListener('beforeunload', function () {
-        ga('page_engagement', { time_seconds: Math.round((Date.now() - t0) / 1000), page: 'data' });
-    });
-    var depths = [25, 50, 75, 100], tracked = [];
-    window.addEventListener('scroll', function () {
-        var p = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100);
-        depths.forEach(function (d) { if (p >= d && tracked.indexOf(d) < 0) { tracked.push(d); ga('scroll_depth', { percent: d, page: 'data' }); } });
-    });
 
-    // mobile dropdown (reused from other pages)
-    var dd = document.querySelector('.dropdown');
-    if (dd) {
-        dd.querySelector('a').addEventListener('click', function (e) {
-            if (window.innerWidth <= 768) { e.preventDefault(); dd.classList.toggle('open'); }
-        });
-    }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
