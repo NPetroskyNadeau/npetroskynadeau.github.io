@@ -626,7 +626,15 @@
     .data-catalog .ins-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .data-catalog .ins-card { overflow: hidden; padding: 0 0 1.15rem; }
-.catalog-chart { display: block; width: 100%; height: auto; border-bottom: 1px solid #e2e6ec; }
+.catalog-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 10.75rem;
+    object-fit: contain;
+    background: #f3f7fa;
+    border-bottom: 1px solid #e2e6ec;
+}
 .data-catalog .ins-card > div { padding: .55rem 1.15rem .7rem; }
 .data-catalog .ins-card-title { font-size: 1.3rem; text-wrap: balance; }
 .catalog-question { margin: .35rem 0 .55rem; color: #33465b; font-size: 1rem; font-weight: 500; line-height: 1.4; }
