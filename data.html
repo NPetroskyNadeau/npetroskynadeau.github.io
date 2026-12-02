@@ -9,7 +9,175 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="assets/data-dashboard.css?v=9.6">
+    <link rel="stylesheet" href="assets/data-dashboard.css?v=10.2">
+    <!-- BEGIN GENERATED: data-jsonld (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://npetroskynadeau.github.io/data.html#catalog",
+          "name": "Labor market data",
+          "url": "https://npetroskynadeau.github.io/data.html",
+          "creator": {
+            "@id": "https://npetroskynadeau.github.io/#person"
+          },
+          "dataset": [
+            {
+              "@type": "Dataset",
+              "name": "Unemployment Benchmarks (United States, Canada, quarterly)",
+              "description": "Quarterly benchmark rates of unemployment for the United States and Canada: the stable-price (short-run) rate from a Phillips-curve state-space model, the longer-run rate, and, for the United States, the potential minimum built from the floors of 120 demographic groups, alongside the actual unemployment rate.",
+              "url": "https://npetroskynadeau.github.io/data.html#unemployment-benchmarks",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "1985-01/2026-07",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                },
+                {
+                  "@type": "Country",
+                  "name": "Canada"
+                }
+              ],
+              "variableMeasured": [
+                "Unemployment rate",
+                "Stable-price unemployment benchmark (U-SP)",
+                "Longer-run unemployment benchmark (U-LR)",
+                "Potential minimum unemployment (U-PM)"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/unemployment_benchmarks_data.csv"
+              }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Breakeven Payrolls (United States, Canada, monthly)",
+              "description": "Monthly estimates of breakeven payroll growth, the number of new jobs a month that holds the unemployment rate steady, in the short run and the long run, for the United States and Canada, with actual payroll growth. Method: Petrosky-Nadeau and Stewart (2024), FRBSF Economic Letter 2024-18.",
+              "url": "https://npetroskynadeau.github.io/data.html#breakeven-payrolls",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "2022-01/2026-10",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                },
+                {
+                  "@type": "Country",
+                  "name": "Canada"
+                }
+              ],
+              "variableMeasured": [
+                "Short-run breakeven payroll growth",
+                "Long-run breakeven payroll growth",
+                "Payroll employment growth"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/breakeven_payrolls_data.csv"
+              }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Labor Force Trends (United States, monthly)",
+              "description": "Monthly U.S. labor force level and participation rate: actual, demographic trend from a decomposition of CPS microdata by sex and age, and a projection to 2035 using Census Bureau population projections.",
+              "url": "https://npetroskynadeau.github.io/data.html#labor-force-trends",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "1976-02/2035-05",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                }
+              ],
+              "variableMeasured": [
+                "Labor force level",
+                "Labor force participation rate",
+                "Trend labor force participation rate",
+                "Projected labor force participation rate"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/labor_force_trends_data.csv"
+              }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Demographic Composition (United States, monthly)",
+              "description": "Monthly U.S. population shares and labor force participation rates for ten sex-by-age groups from CPS microdata, for measuring how much of the change in participation comes from shifts in the population's age and sex mix.",
+              "url": "https://npetroskynadeau.github.io/data.html#aging-participation",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "1976-02/2026-07",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                }
+              ],
+              "variableMeasured": [
+                "Population share by sex and age",
+                "Labor force participation rate by sex and age"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/demographic_cells_data.csv"
+              }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Unemployment Flows (United States, monthly)",
+              "description": "Monthly U.S. flows into and out of unemployment from the Current Population Survey: inflow and outflow rates, their job-loss and job-finding components, and the steady-state unemployment rate they imply.",
+              "url": "https://npetroskynadeau.github.io/data.html#unemployment-flows",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "1990-01/2026-10",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                }
+              ],
+              "variableMeasured": [
+                "Unemployment rate",
+                "Steady-state unemployment rate",
+                "Unemployment inflow rate",
+                "Unemployment outflow rate",
+                "Job-finding rate",
+                "Job-loss rate"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/urate_flows_data.csv"
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    
+<!-- END GENERATED: data-jsonld -->
 
     <!-- Google Analytics 4 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y1XR01WLXJ"></script>
@@ -102,6 +270,19 @@
       <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
     </a>
   </div>
+  <!-- BEGIN GENERATED: data-latest (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
+  <section class="data-latest" aria-labelledby="data-latest-title">
+    <h2 id="data-latest-title">Latest readings</h2>
+    <ul>
+      <li><a href="#unemployment-benchmarks">Unemployment Benchmarks</a>. In 2026:Q3, U.S. unemployment averaged 4.1%, against a stable-price benchmark of 5.0%, a longer-run benchmark (CBO) of 4.4% and a potential minimum of 3.6% (2026:Q2). Canada: unemployment 6.4% in 2026:Q3, stable-price benchmark 6.7%, longer-run benchmark (model) 6.0%. <a class="data-latest-csv" href="assets/data/unemployment_benchmarks_data.csv" download>CSV</a></li>
+      <li><a href="#breakeven-payrolls">Breakeven Payrolls</a>. In October 2026, U.S. payroll employment needed to grow by about 44,000 jobs a month to hold unemployment steady in the short run, and about 84,000 in the long run; payrolls grew by 165,000. Canada, October 2026: about 15,000 a month in the short run and 22,000 in the long run. <a class="data-latest-csv" href="assets/data/breakeven_payrolls_data.csv" download>CSV</a></li>
+      <li><a href="#labor-force-trends">Labor Force Trends</a>. The U.S. labor force participation rate was 61.9% in October 2026. Holding each group's participation rate fixed and applying Census population projections, it is projected at 61.7% in May 2035, with a labor force of 177.5 million. <a class="data-latest-csv" href="assets/data/labor_force_trends_data.csv" download>CSV</a></li>
+      <li><a href="#aging-participation">Demographic Composition</a>. U.S. participation was 61.6% in July 2026. Had the age mix of the population stayed as it was in January 2000, it would have been 66.4%: aging leaves the rate 4.8 percentage points lower. <a class="data-latest-csv" href="assets/data/demographic_cells_data.csv" download>CSV</a></li>
+      <li><a href="#unemployment-flows">Unemployment Flows</a>. In October 2026, U.S. unemployment was 4.1%. That month, 48.0% of the previous month's unemployed left unemployment, and 2.1% of those not unemployed entered it. <a class="data-latest-csv" href="assets/data/urate_flows_data.csv" download>CSV</a></li>
+    </ul>
+  </section>
+  
+<!-- END GENERATED: data-latest -->
   </div>
 </main>
 
