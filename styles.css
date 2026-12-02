@@ -159,265 +159,6 @@ nav {
     }
 }
 
-/* Hero Section */
-.hero {
-    position: relative;
-    background-image: url('assets/images/hero-background.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    color: #ffffff;
-    padding: 4rem 2rem;
-    text-align: center;
-    overflow: hidden;
-}
-
-.hero::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(26, 35, 50, 0.85) 0%, rgba(44, 62, 80, 0.85) 100%);
-    z-index: 1;
-}
-
-.hero-content {
-    max-width: 900px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    position: relative;
-    z-index: 2;
-}
-
-.profile-photo {
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    border: 4px solid #ffffff;
-    object-fit: cover;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.hero h1 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.5px;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.hero-title {
-    font-size: 1.3rem;
-    font-weight: 400;
-    opacity: 0.95;
-    margin-bottom: 0.5rem;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-}
-
-.hero-icon {
-    display: inline-flex;
-    align-items: center;
-    color: #ffffff;
-    opacity: 0.9;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    text-decoration: none;
-}
-
-.hero-icon:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-}
-
-.hero-icon svg {
-    width: 24px;
-    height: 24px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
-
-.hero-affiliation {
-    font-size: 1.1rem;
-    font-weight: 400;
-    opacity: 0.9;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-/* Compact Hero for Subpages */
-.hero-compact {
-    padding: 2.5rem 2rem;
-}
-
-.hero-compact .hero-content {
-    gap: 1rem;
-}
-
-/* Split Hero for Homepage */
-.hero-split {
-    padding: 3rem 2rem;
-}
-
-.hero-grid {
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    gap: 4rem;
-    align-items: start;
-    position: relative;
-    z-index: 2;
-}
-
-.hero-left {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    text-align: center;
-}
-
-.hero-split .profile-photo {
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    border: 5px solid #ffffff;
-    object-fit: cover;
-    object-position: center 20%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.hero-info h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.5px;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    color: #ffffff;
-}
-
-.hero-info .hero-title {
-    font-size: 1.15rem;
-    font-weight: 400;
-    opacity: 0.95;
-    margin-bottom: 0.5rem;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    color: #ffffff;
-}
-
-.hero-info .hero-affiliation {
-    font-size: 1rem;
-    font-weight: 400;
-    opacity: 0.9;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    color: #ffffff;
-}
-
-.hero-right {
-    text-align: left;
-    padding-left: 2rem;
-    border-left: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.hero-right h2 {
-    font-size: 1.75rem;
-    color: #ffffff;
-    margin-bottom: 1rem;
-    font-weight: 700;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.hero-right p {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: #ffffff;
-    margin-bottom: 1rem;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-.research-interests-compact {
-    margin-top: 1.5rem;
-    padding: 1.5rem;
-    background-color: rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    border-left: 4px solid #ffffff;
-    backdrop-filter: blur(10px);
-}
-
-.research-interests-compact h3 {
-    font-size: 1.25rem;
-    color: #ffffff;
-    margin-bottom: 0.75rem;
-    font-weight: 600;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.research-interests-compact p {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin-bottom: 0;
-}
-
-/* Expandable Bio in Hero */
-.hero-bio-expanded {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-.hero-bio-expanded p {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: #ffffff;
-    margin-bottom: 1rem;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-.bio-toggle {
-    display: inline-block;
-    margin-top: 0.75rem;
-    padding: 0.4rem 1rem;
-    background-color: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 5px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(5px);
-}
-
-.bio-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.6);
-}
-
-.bio-toggle.active {
-    background-color: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.6);
-}
-
-/* Responsive: Stack on smaller screens */
-@media (max-width: 992px) {
-    .hero-grid {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-
-    .hero-right {
-        padding-left: 0;
-        border-left: none;
-        border-top: 2px solid rgba(255, 255, 255, 0.3);
-        padding-top: 2rem;
-    }
-}
-
 /* Main Content */
 main {
     background-color: #f8f9fa;
@@ -434,27 +175,6 @@ main {
 
 .section-gray {
     background-color: #f8f9fa;
-}
-
-.section-divider {
-    background-color: #f8f9fa;
-    padding: 1.5rem 0;
-    border-bottom: 2px solid #2c5aa0;
-}
-
-.section-divider-heading {
-    color: #1a2332;
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.section-divider-description {
-    color: #666;
-    font-size: 1.05rem;
-    font-weight: 400;
-    margin: 0;
-    font-style: italic;
 }
 
 .section h2 {
@@ -497,179 +217,6 @@ main {
     font-size: 1.5rem;
     color: #1a2332;
     margin-bottom: 1rem;
-    font-weight: 600;
-}
-
-/* Recent Work Section */
-.recent-work {
-    padding: 2rem 0;
-    background-color: #ffffff;
-}
-
-.recent-work-heading {
-    font-size: 1.5rem;
-    color: #1a2332;
-    font-weight: 700;
-    margin-bottom: 1.25rem;
-    text-align: left;
-}
-
-.recent-work-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-}
-
-.recent-work-card {
-    display: flex;
-    gap: 1.25rem;
-    padding: 1.25rem;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    border-left: 4px solid #2c5aa0;
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.3s ease;
-}
-
-.recent-work-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.recent-work-thumb {
-    flex: 0 0 140px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: 6px;
-}
-
-.recent-work-thumb img {
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-}
-
-.recent-work-journal {
-    background: linear-gradient(135deg, #1a2332 0%, #2c5aa0 100%);
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem 0.75rem;
-    min-height: 100px;
-}
-
-.journal-badge {
-    color: #ffffff;
-    font-size: 0.95rem;
-    font-weight: 700;
-    text-align: center;
-    line-height: 1.3;
-}
-
-.journal-year {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.85rem;
-    text-align: center;
-}
-
-.recent-work-text {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-}
-
-.recent-work-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #2c5aa0;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 0.25rem;
-}
-
-.recent-work-text h3 {
-    font-size: 1.1rem;
-    color: #1a2332;
-    font-weight: 600;
-    line-height: 1.35;
-    margin-bottom: 0.4rem;
-}
-
-.recent-work-text p {
-    font-size: 0.9rem;
-    color: #666;
-    line-height: 1.5;
-    margin-bottom: 0;
-}
-
-@media (max-width: 992px) {
-    .recent-work-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 768px) {
-    .recent-work-thumb {
-        flex: 0 0 110px;
-    }
-
-    .recent-work-text h3 {
-        font-size: 1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .recent-work-card {
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .recent-work-thumb {
-        flex: 0 0 auto;
-        width: 100%;
-        max-width: 200px;
-    }
-}
-
-/* Quick Links Section */
-.quick-links {
-    padding: 1.5rem 0 1.5rem 0;
-}
-
-.links-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 220px));
-    gap: 1.5rem;
-    margin-top: 0;
-    justify-content: center;
-}
-
-.link-card {
-    display: block;
-    background-color: #ffffff;
-    padding: 1.25rem;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    text-align: center;
-    transition: all 0.3s ease;
-    border-top: 4px solid #2c5aa0;
-    text-decoration: none;
-}
-
-.link-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-}
-
-.link-card h3 {
-    font-size: 1.2rem;
-    color: #1a2332;
-    margin-bottom: 0;
     font-weight: 600;
 }
 
@@ -788,14 +335,6 @@ main {
 .research-section .paper-card:hover {
     border-color: #d0d7e2;
     box-shadow: 0 4px 12px rgba(16, 24, 40, 0.10);
-}
-
-/* Inline hero tagline (research page): title + tagline share one row, so the
-   tagline drops its bottom margin like the insights/data hero rows and matches
-   their 1rem tagline size (the 1.3rem .hero-title default was too large here). */
-.hero-insights .hero-tagline {
-    margin-bottom: 0;
-    font-size: 1rem;
 }
 
 /* Badge Styles */
@@ -1271,7 +810,6 @@ main {
     flex: 1;
 }
 
-
 .note-chart {
     flex: 0 0 55%;
     display: flex;
@@ -1465,7 +1003,6 @@ main {
     padding-top: 0.75rem;
 }
 
-
 /* Arrow nav box in section header */
 .tile-nav {
     margin-left: auto;
@@ -1609,74 +1146,6 @@ main {
     pointer-events: none;
 }
 
-/* Featured Video Banner — Homepage */
-.featured-video-banner {
-    background: #1a2332;
-    padding: 3rem 0;
-}
-
-.featured-video-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-}
-
-.featured-video-media {
-    position: relative;
-    width: 100%;
-    max-width: 420px;
-    aspect-ratio: 4 / 5;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.featured-video-media video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    background: #000;
-}
-
-.featured-video-text {
-    color: #fff;
-}
-
-.featured-video-text .label {
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    color: #93b4d4;
-    margin-bottom: 0.5rem;
-}
-
-.featured-video-text h2 {
-    font-size: 1.8rem;
-    margin-bottom: 0.75rem;
-    color: #fff;
-}
-
-.featured-video-text p {
-    color: #ccc;
-    line-height: 1.6;
-    margin-bottom: 1.25rem;
-}
-
-.featured-video-text .cta-link {
-    display: inline-block;
-    color: #93b4d4;
-    font-weight: 600;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.2s ease;
-}
-
-.featured-video-text .cta-link:hover {
-    border-bottom-color: #93b4d4;
-}
-
 @media (max-width: 768px) {
     .video-tile-top {
         flex-direction: column;
@@ -1686,19 +1155,11 @@ main {
         flex: none;
     }
 
-    .featured-video-inner {
-        grid-template-columns: 1fr;
-        text-align: center;
-    }
+    
 
-    .featured-video-media {
-        max-width: 100%;
-        margin: 0 auto;
-    }
+    
 
-    .featured-video-text h2 {
-        font-size: 1.4rem;
-    }
+    
 }
 
 /* Footer */
@@ -1785,17 +1246,6 @@ footer {
     transition: all 0.3s ease;
 }
 
-.btn-outline {
-    border: 2px solid #2c5aa0;
-    color: #2c5aa0;
-    background-color: transparent;
-}
-
-.btn-outline:hover {
-    background-color: #2c5aa0;
-    color: #ffffff;
-}
-
 /* Responsive Design */
 @media (max-width: 768px) {
     .container {
@@ -1816,22 +1266,13 @@ footer {
         font-size: 1rem;
     }
 
-    .hero {
-        padding: 3rem 1.5rem;
-    }
+    
 
-    .hero h1 {
-        font-size: 2rem;
-    }
+    
 
-    .hero-title {
-        font-size: 1.1rem;
-    }
+    
 
-    .profile-photo {
-        width: 150px;
-        height: 150px;
-    }
+    
 
     .section {
         padding: 1.5rem 0;
@@ -1841,9 +1282,7 @@ footer {
         font-size: 1.75rem;
     }
 
-    .links-grid {
-        grid-template-columns: 1fr;
-    }
+    
 
     .paper-card,
     .conference-card,
@@ -1875,22 +1314,13 @@ footer {
 }
 
 @media (max-width: 480px) {
-    .hero h1 {
-        font-size: 1.75rem;
-    }
+    
 
-    .hero-title {
-        font-size: 1rem;
-    }
+    
 
-    .hero-affiliation {
-        font-size: 0.95rem;
-    }
+    
 
-    .profile-photo {
-        width: 130px;
-        height: 130px;
-    }
+    
 
     .section h2 {
         font-size: 1.5rem;
@@ -1902,59 +1332,6 @@ footer {
 
     .conference-title {
         font-size: 1.4rem;
-    }
-}
-
-/* Insights Hero with Section Links */
-.hero-insights .hero-insights-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-    z-index: 2;
-}
-
-.hero-insights h1 {
-    margin-bottom: 0;
-}
-
-.hero-section-links {
-    display: flex;
-    gap: 1.5rem;
-}
-
-.hero-section-links a {
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 1rem;
-    font-weight: 400;
-    opacity: 0.85;
-    transition: opacity 0.3s ease;
-}
-
-.hero-section-links a:hover {
-    opacity: 1;
-}
-
-@media (max-width: 768px) {
-    .hero-insights .hero-insights-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    .hero-section-links {
-        gap: 0.5rem 1rem;
-        /* Research has four links ("Working Papers" ... "Other Works"). Without wrapping
-           they shrink and each label breaks mid-phrase on a ~390px phone. Wrap the nav
-           to a second row instead and keep every label whole. Harmless for the three-link
-           Insights hero, which still fits on one row. */
-        flex-wrap: wrap;
-    }
-
-    .hero-section-links a {
-        font-size: 0.9rem;
-        white-space: nowrap;
     }
 }
 
@@ -2490,7 +1867,6 @@ html {
     margin: 0.5rem 0;
 }
 .home-tile-accent { color: #93d4cf; }
-.home-tile-note { grid-column: 1 / -1; font-size: 0.8125rem; color: #c9d3e0; }
 
 /* Explore */
 .home-explore > .container { padding-top: clamp(2rem, 4.5vw, 3.5rem); padding-bottom: clamp(2rem, 4.5vw, 3.5rem); }
@@ -2608,13 +1984,6 @@ html {
     transition: border-color 0.15s, color 0.15s;
 }
 .page-header-links a:hover { border-color: var(--blue); color: var(--blue-dark); }
-.page-header-profiles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
-.page-header-profiles .hero-icon {
-    color: var(--ink-soft); opacity: 1;
-    min-width: 44px; min-height: 44px; justify-content: center;
-}
-.page-header-profiles .hero-icon:hover { color: var(--blue); transform: none; }
-.page-header-profiles .hero-icon svg { filter: none; }
 
 @media (max-width: 640px) {
     .page-header-links a { padding: 0 0.875rem; font-size: 0.875rem; }
