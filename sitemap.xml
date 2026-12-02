@@ -26,32 +26,20 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://npetroskynadeau.github.io/teaching-textbook.html</loc>
-    <lastmod>2026-04-14</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://npetroskynadeau.github.io/teaching-macro-labor.html</loc>
-    <lastmod>2026-04-14</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://npetroskynadeau.github.io/teaching-ras.html</loc>
-    <lastmod>2026-04-14</lastmod>
+    <loc>https://npetroskynadeau.github.io/teaching.html</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <!-- BEGIN GENERATED: insights-urls (build_insights.py) -->
   <url>
     <loc>https://npetroskynadeau.github.io/notes/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://npetroskynadeau.github.io/posts/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

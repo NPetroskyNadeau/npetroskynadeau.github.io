@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, and the CPS flows into and out of unemployment.">
     <title>Data - Nicolas Petrosky-Nadeau</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="assets/data-dashboard.css?v=9.6">
 
@@ -29,7 +32,7 @@
                     <li><a href="index.html">Home</a></li>
                     <li><a href="research.html">Research</a></li>
                     <li class="dropdown">
-                        <a href="insights.html">Insights &#9660;</a>
+                        <a href="insights.html">Insights</a>
                         <ul class="dropdown-menu">
                             <li><a href="insights.html#notes">Economic Notes</a></li>
                             <li><a href="insights.html#posts">Economic Posts</a></li>
@@ -39,11 +42,11 @@
                     </li>
                     <li><a href="data.html" class="active">Data</a></li>
                     <li class="dropdown">
-                        <a href="#">Teaching &#9660;</a>
+                        <a href="teaching.html">Teaching</a>
                         <ul class="dropdown-menu">
-                            <li><a href="teaching-textbook.html">Textbook</a></li>
-                            <li><a href="teaching-macro-labor.html">Macro-Labor at Central Banks</a></li>
-                            <li><a href="teaching-ras.html">Research Associates</a></li>
+                            <li><a href="teaching.html#textbook">Textbook</a></li>
+                            <li><a href="teaching.html#macro-labor">Macro-Labor at Central Banks</a></li>
+                            <li><a href="teaching.html#research-associates">Research Associates</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -51,10 +54,10 @@
         </div>
     </header>
 
-    <section class="hero hero-compact hero-insights" id="dataHero">
-        <div class="container hero-insights-row">
+    <section class="page-header" id="dataHero">
+        <div class="container page-header-inner">
             <h1>Data</h1>
-            <p class="dashboard-hero-tagline">Explore labor market estimates and download the data.</p>
+            <p class="page-header-lede">Explore labor market estimates and download the data.</p>
         </div>
     </section>
 
@@ -214,12 +217,27 @@
             depths.forEach(function (d) { if (p >= d && tracked.indexOf(d) < 0) { tracked.push(d); gtag('event', 'scroll_depth', { percent: d, page: 'data' }); } });
         });
 
-        // mobile dropdown (reused from other pages)
-        var dd = document.querySelector('.dropdown');
-        if (dd) {
-            dd.querySelector('a').addEventListener('click', function (e) {
-                if (window.innerWidth <= 768) { e.preventDefault(); dd.classList.toggle('open'); }
+    </script>
+    <script>
+        // Phone menus: tap Insights or Teaching to open its submenu; opening one closes the other.
+        function initMobileDropdowns() {
+            document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+                const dropdownLink = dropdown.querySelector('a');
+                dropdownLink.addEventListener('click', function(e) {
+                    if (window.innerWidth <= 768) {
+                        e.preventDefault();
+                        document.querySelectorAll('.dropdown').forEach(function(d) {
+                            if (d !== dropdown) d.classList.remove('open');
+                        });
+                        dropdown.classList.toggle('open');
+                    }
+                });
             });
+        }
+
+        // Initialize on load
+        if (document.querySelector('.dropdown')) {
+            initMobileDropdowns();
         }
     </script>
 </body>

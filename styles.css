@@ -2344,3 +2344,569 @@ html {
 /* Archive pages: notes/index.html, posts/index.html */
 .archive-page { padding-top: 1.5rem; }
 .section .ins-section-head h1 { font-size: 2rem; color: #1a2332; margin-bottom: 0; }
+
+/* ==========================================================================
+   Homepage (2026-12 layout): hero, latest work, data band, explore, about.
+   All rules are scoped to .home-* classes used only on index.html.
+   ========================================================================== */
+.home { color: #1a2332; }
+.home h1, .home h2, .home-paper h3 {
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+    color: inherit;
+}
+.home h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.2; margin: 0; }
+.home-eyebrow, .home-kicker {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #2c5aa0;
+}
+.home-kicker { color: #4f5b6b; letter-spacing: 0.06em; }
+.home-kicker-teal { color: #00706b; }
+.home-eyebrow-light { color: #93d4cf; }
+
+/* Buttons */
+.home-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; padding-top: 0.4rem; }
+.home-btn {
+    display: inline-flex; align-items: center;
+    min-height: 46px; padding: 0 1.375rem;
+    border-radius: 6px; border: 1px solid #c7ced9;
+    color: #1a2332; background: #ffffff;
+    font-weight: 600; font-size: 0.9375rem; text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.home-btn:hover { border-color: #2c5aa0; color: #1a4070; }
+.home-btn-primary { background: #2c5aa0; border-color: #2c5aa0; color: #ffffff; }
+.home-btn-primary:hover { background: #1a4070; border-color: #1a4070; color: #ffffff; }
+.home-btn-light { border-color: #ffffff; }
+.home-text-link {
+    display: inline-flex; align-items: center; min-height: 46px; padding: 0 1rem;
+    color: #ffffff; text-decoration: underline; text-underline-offset: 4px;
+    font-weight: 500; font-size: 0.9375rem;
+}
+.home-text-link:hover { color: #93d4cf; }
+
+/* Hero */
+.home-hero-inner {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4.5vw, 3.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+.home-hero-text { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 1.375rem; }
+.home-hero-text h1 { font-size: clamp(2.375rem, 5.2vw, 4rem); line-height: 1.06; letter-spacing: -0.01em; }
+.home-role { font-size: 1.125rem; color: #3d4a5c; }
+.home-intro { font-size: 1.125rem; line-height: 1.65; max-width: 620px; }
+.home-profiles {
+    list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.375rem;
+    font-size: 0.875rem;
+}
+.home-profiles a {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px;
+    color: #3d4a5c; text-decoration: none;
+}
+.home-profiles a:hover { color: #2c5aa0; }
+.home-profiles svg, .home-door svg {
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.home-profiles svg { width: 18px; height: 18px; }
+.home-portrait { flex: 1 1 280px; max-width: 380px; margin: 0 auto; }
+.home-portrait img {
+    display: block; width: 100%; height: auto; aspect-ratio: 4 / 5;
+    object-fit: cover; object-position: center 20%; border-radius: 10px;
+}
+
+/* Latest work */
+.home-latest { background: #f8f9fa; border-top: 1px solid #e6e9ee; border-bottom: 1px solid #e6e9ee; }
+.home-latest > .container { padding-top: clamp(2rem, 4.5vw, 3.5rem); padding-bottom: clamp(2rem, 4.5vw, 3.5rem); }
+.home-section-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 0.75rem; margin-bottom: 1.75rem;
+}
+.home-more, .home-card-cta { font-weight: 600; font-size: 0.9375rem; color: #2c5aa0; text-decoration: none; }
+.home-more:hover { text-decoration: underline; }
+.home-papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; }
+.home-paper {
+    display: flex; flex-direction: column; gap: 0.875rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: #ffffff; border: 1px solid #e2e6ec; border-top: 3px solid #2c5aa0; border-radius: 10px;
+}
+.home-paper h3 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); line-height: 1.2; }
+.home-paper h3 a { color: #1a2332; text-decoration: none; }
+.home-paper h3 a:hover { color: #2c5aa0; }
+.home-paper p:not(.home-kicker):not(.home-paper-links) { font-size: 1rem; line-height: 1.65; color: #3d4a5c; }
+.home-paper .home-authors { font-size: 0.9375rem; color: #4f5b6b; }
+.home-paper-links { margin-top: auto; padding-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.home-paper-links a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-weight: 600; font-size: 0.9375rem; color: #2c5aa0; text-decoration: none;
+}
+.home-paper-links a:hover { text-decoration: underline; }
+.home-subhead {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 0.5rem; margin: 2.5rem 0 1rem;
+}
+.home-subhead h3 { font-size: 1.125rem; font-weight: 600; color: #1a2332; }
+.home-insight-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.home-tile-sm {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    padding: 1.125rem 1.25rem; min-height: 44px;
+    background: #ffffff; border: 1px solid #e2e6ec; border-radius: 8px;
+    text-decoration: none; color: #1a2332;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.home-tile-sm:hover { border-color: #93b4d4; box-shadow: 0 4px 16px rgba(26, 35, 50, 0.08); }
+.home-tile-sm .home-kicker { font-size: 0.75rem; }
+.home-tile-sm-title { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+
+/* Data band */
+.home-data {
+    color: #ffffff;
+    background-color: #1a2332;
+    background-image: linear-gradient(rgba(26, 35, 50, 0.86), rgba(26, 35, 50, 0.92)), url('assets/images/hero-background.jpg');
+    background-size: cover;
+    background-position: center 40%;
+}
+.home-data-inner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3rem;
+    padding-top: clamp(2.5rem, 5vw, 3.75rem); padding-bottom: clamp(2.5rem, 5vw, 3.75rem);
+}
+.home-data-text { flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 1.125rem; }
+.home-data-text h2 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.15; }
+.home-data-text > p:not(.home-eyebrow) { font-size: 1.0625rem; line-height: 1.65; color: #dfe5ee; max-width: 560px; }
+.home-data-tiles {
+    flex: 0 1 320px; min-width: 0;
+    display: grid; gap: 1rem;
+}
+.home-tile {
+    padding: 1.5rem; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.home-tile-label { font-size: 0.8125rem; color: #c9d3e0; }
+.home-tile-value {
+    font-family: 'Source Serif 4', Georgia, serif; font-size: 3.5rem; font-weight: 600; line-height: 1;
+    margin: 0.5rem 0;
+}
+.home-tile-accent { color: #93d4cf; }
+.home-tile-note { grid-column: 1 / -1; font-size: 0.8125rem; color: #c9d3e0; }
+
+/* Explore */
+.home-explore > .container { padding-top: clamp(2rem, 4.5vw, 3.5rem); padding-bottom: clamp(2rem, 4.5vw, 3.5rem); }
+.home-explore h2 { margin-bottom: 1.5rem; }
+.home-explore-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.home-door {
+    display: flex; flex-direction: column; gap: 0.875rem; padding: 1.75rem;
+    background: #ffffff; border: 1px solid #e2e6ec; border-radius: 10px;
+    color: #1a2332; text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.home-door:hover { border-color: #93b4d4; box-shadow: 0 4px 16px rgba(26, 35, 50, 0.08); }
+.home-door svg { width: 28px; height: 28px; color: #2c5aa0; stroke-width: 1.6; }
+.home-door h3 { font-size: 1.1875rem; font-weight: 600; color: #1a2332; }
+.home-door p { font-size: 0.9375rem; line-height: 1.6; color: #3d4a5c; }
+.home-door .home-card-cta { margin-top: auto; font-size: 0.875rem; }
+
+/* About */
+.home-about { border-top: 1px solid #e6e9ee; scroll-margin-top: 70px; }
+.home-about-inner {
+    display: flex; flex-wrap: wrap; gap: 2rem 4rem;
+    padding-top: clamp(2rem, 4.5vw, 3.5rem); padding-bottom: clamp(2rem, 4.5vw, 3.5rem);
+}
+.home-about-side { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+.home-about-side p:not(.home-kicker) { font-size: 0.9375rem; line-height: 1.7; color: #3d4a5c; }
+.home-about-body { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 1rem; font-size: 1rem; line-height: 1.75; }
+
+@media (max-width: 640px) {
+    .home-portrait { order: -1; flex: 0 0 auto; width: 132px; margin: 0; }
+    .home-portrait img { aspect-ratio: 1 / 1; border-radius: 50%; object-position: center 18%; }
+    .home-buttons .home-btn { flex: 1 1 auto; justify-content: center; }
+    /* Explore the site: compact 2x2 grid of icon + title on phones */
+    .home-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .home-door { flex-direction: row; align-items: center; gap: 0.625rem; padding: 1rem; min-height: 64px; }
+    .home-door svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    .home-door h3 { font-size: 1rem; }
+    .home-door p, .home-door .home-card-cta { display: none; }
+}
+
+/* ==========================================================================
+   Site-wide components (2026-12 redesign, phases 1-2).
+   Shared by every root page: display font for headings, eyebrow label,
+   buttons, and the light page header that replaced the mountain-banner hero.
+   The display font is loaded by a Google Fonts <link> in each page's <head>.
+   ========================================================================== */
+:root {
+    --ink: #1a2332;
+    --ink-soft: #3d4a5c;
+    --ink-muted: #4f5b6b;
+    --blue: #2c5aa0;
+    --blue-dark: #1a4070;
+    --teal: #00706b;
+    --line: #e2e6ec;
+    --line-soft: #e6e9ee;
+    --tint: #f8f9fa;
+    --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+.eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+
+.btn {
+    display: inline-flex; align-items: center;
+    min-height: 46px; padding: 0 1.375rem;
+    border-radius: 6px; border: 1px solid #c7ced9;
+    color: var(--ink); background: #ffffff;
+    font-weight: 600; font-size: 0.9375rem; text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.btn:hover { border-color: var(--blue); color: var(--blue-dark); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: #ffffff; }
+
+/* Section headings: display font, left-aligned, as on the homepage */
+.section h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-align: left;
+    line-height: 1.2;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+@media (max-width: 640px) {
+    .section-header-inline h2 { white-space: normal; }
+}
+
+/* Page header (interior pages) */
+.page-header { background: #ffffff; border-bottom: 1px solid var(--line-soft); }
+.page-header-inner {
+    display: flex; flex-direction: column; gap: 0.875rem;
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+    padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
+}
+.page-header h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+.page-header-lede { font-size: 1.125rem; line-height: 1.6; color: var(--ink-soft); max-width: 680px; }
+.page-header-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.375rem; }
+.page-header-links a {
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 0 1.125rem;
+    border: 1px solid #c7ced9; border-radius: 999px;
+    color: var(--ink); background: #ffffff;
+    font-size: 0.9375rem; font-weight: 500; text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s;
+}
+.page-header-links a:hover { border-color: var(--blue); color: var(--blue-dark); }
+.page-header-profiles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.page-header-profiles .hero-icon {
+    color: var(--ink-soft); opacity: 1;
+    min-width: 44px; min-height: 44px; justify-content: center;
+}
+.page-header-profiles .hero-icon:hover { color: var(--blue); transform: none; }
+.page-header-profiles .hero-icon svg { filter: none; }
+
+@media (max-width: 640px) {
+    .page-header-links a { padding: 0 0.875rem; font-size: 0.875rem; }
+}
+
+/* --------------------------------------------------------------------------
+   Phase 3 (2026-12-02): one card look site-wide, matching the homepage.
+   Restyles existing classes only: the class names stay, because the abstract
+   toggles, the RA collaboration toggles and the paper_visible /
+   paper_card_interaction / select_content analytics select by them.
+   Card = white surface, 1px border, 10px radius, no colored edge, no lift.
+   -------------------------------------------------------------------------- */
+.paper-card,
+.research-section .paper-card,
+.textbook-card,
+.textbook-section,
+.conference-card,
+.ins-card,
+.ins-grid-posts .ins-card,
+.video-tile {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.paper-card:hover,
+.research-section .paper-card:hover,
+.textbook-card:hover,
+.ins-card:hover, .ins-card:focus-visible {
+    transform: none;
+    border-color: #93b4d4;
+    box-shadow: 0 4px 16px rgba(26, 35, 50, 0.08);
+}
+.textbook-section:hover, .conference-card:hover, .video-tile:hover { transform: none; }
+
+/* Section bands: drop the 3px blue rule above white sections */
+.section-white { border-top: 1px solid var(--line-soft); }
+
+/* "Show Abstract" / "Show Summary" / collaboration toggles: outline button, as .btn */
+.abstract-toggle,
+.research-section .abstract-toggle {
+    min-height: 36px;
+    padding: 0.35rem 1rem;
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid #c7ced9;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.abstract-toggle:hover { background: #ffffff; border-color: var(--blue); color: var(--blue-dark); }
+.abstract-toggle.active { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.abstract-toggle.active:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: #ffffff; }
+
+/* --------------------------------------------------------------------------
+   Phase 4 (2026-12-02): generated Note/Post pages and archives.
+   Article titles in the display font; the kicker as an eyebrow label;
+   archives open with the shared .page-header (written by build_insights.py).
+   -------------------------------------------------------------------------- */
+.article h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.875rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+.article-kicker {
+    border-bottom: none;
+    padding-bottom: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.07em;
+}
+.article-crumbs { font-size: 0.875rem; }
+.btn-data {
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 0 1.125rem;
+    font-size: 0.9375rem;
+}
+.page-header .article-crumbs { margin-bottom: 0; }
+.archive-page { padding-top: clamp(2rem, 4vw, 3rem); }
+
+/* --------------------------------------------------------------------------
+   Conference program pages (conferences/*.html), 2026-12-02 redesign.
+   Shared .page-header on top; sessions on the gray band; each paper a card.
+   -------------------------------------------------------------------------- */
+.page-header h1 + .event-date { margin-top: -0.25rem; }
+.event-date { font-weight: 600; color: var(--ink); }
+.program-meta { color: var(--ink-soft); font-size: 1rem; }
+.program-official { margin-top: 0.5rem; }
+.program-inner > .program-block { max-width: 880px; }
+.program-inner {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    display: flex; flex-direction: column; gap: 2rem;
+}
+.program-block h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+}
+.program-block > p { color: var(--ink-soft); font-size: 1rem; }
+.program .paper {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 0.75rem;
+}
+.program .paper h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--ink); margin-bottom: 0.35rem; }
+.program .paper p { color: var(--ink-soft); font-size: 0.9875rem; margin-top: 0.25rem; }
+.program .paper .credit { color: var(--ink-muted); }
+
+/* ==========================================================================
+   Compact phone header (2026-12 white-space pass).
+   The menu used to wrap to three lines (166px of sticky header on a phone).
+   Now: name on one line, menu on one line, dropdowns open as a full-width
+   panel under the header. "Home" is hidden below 400px: the name links home.
+   ========================================================================== */
+@media (max-width: 640px) {
+    header { padding: 0.5rem 0 0; }
+    header .container { gap: 0.125rem; padding: 0 1rem; }
+    .site-title { font-size: 1.125rem; }
+    .nav-links { flex-wrap: nowrap; gap: 0 1.125rem; }
+    .nav-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; padding-bottom: 0; white-space: nowrap; }
+    .nav-links a.active { border-bottom: 0; box-shadow: inset 0 -2px 0 #ffffff; }
+    .nav-links .dropdown { position: static; padding-bottom: 0; }
+    .dropdown-menu { position: absolute; top: 100%; left: 0; right: 0; min-width: 0; }
+    .dropdown-menu a { min-height: 44px; display: flex; }
+}
+@media (max-width: 400px) {
+    .nav-links > li:first-child { display: none; }
+    .nav-links { gap: 0 0.875rem; }
+}
+
+/* Research header: jump links and profile icons share one row (2026-12). */
+.page-header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.375rem; }
+.page-header-row .page-header-links { margin-top: 0; }
+.page-header-row .home-profiles { padding-left: 1rem; border-left: 1px solid var(--line); }
+
+/* ==========================================================================
+   Compact phone footer (2026-12 white-space pass): ~650px down to about half.
+   Links become one wrapping row; tighter type and spacing. CSS only.
+   ========================================================================== */
+@media (max-width: 640px) {
+    footer { padding: 1.5rem 0 1.25rem; }
+    .footer-content { gap: 1.25rem; margin-bottom: 0; }
+    .footer-section h3 { font-size: 1rem; margin-bottom: 0.375rem; }
+    .footer-section p { font-size: 0.875rem; line-height: 1.5; margin-bottom: 0.125rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 0 1.125rem; }
+    .footer-links li { display: inline-block; line-height: 40px; font-size: 0.9375rem; }
+    .page-header-row .home-profiles { padding-left: 0; border-left: 0; }
+    .disclaimer { padding-top: 1rem; margin-top: 1rem; }
+    .disclaimer p { font-size: 0.8125rem; line-height: 1.5; }
+}
+
+/* ==========================================================================
+   Top bar type (2026-12): the name in the display serif as a wordmark; menu
+   links a step smaller; a thin CSS chevron on the dropdown items (Insights,
+   Teaching) replaces the heavy "▼" character that used to be in each page's HTML.
+   ========================================================================== */
+.site-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; }
+.nav-links a { font-size: 0.9625rem; letter-spacing: 0.01em; }
+.nav-links .dropdown > a { display: inline-flex; align-items: center; gap: 0.45em; }
+.nav-links .dropdown > a::after {
+    content: ""; width: 0.36em; height: 0.36em;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.18em) rotate(45deg); opacity: 0.85;
+    transition: transform 0.15s ease;
+}
+.nav-links .dropdown:hover > a::after,
+.nav-links .dropdown.open > a::after { transform: translateY(0.05em) rotate(225deg); }
+@media (max-width: 640px) {
+    .site-title { font-size: 1.1875rem; }
+    .nav-links a { font-size: 0.9375rem; letter-spacing: 0; }
+}
+/* The last menu item's dropdown (Teaching) opens leftward so it stays on screen. */
+@media (min-width: 641px) {
+    .nav-links > li:last-child .dropdown-menu { left: auto; right: 0; }
+}
+
+/* ==========================================================================
+   Inner-page header band (2026-12). A pale blue-gray band with the mountain
+   photo as a backdrop that fades out toward the text (assets/images/
+   header-backdrop.jpg, the right part of hero-background.jpg at 1900px, ~225 KB), and on
+   wide screens the jump links sit in a right-hand column beside the title.
+   ========================================================================== */
+.page-header {
+    border-bottom: 1px solid var(--line);
+    /* The mountain photo sits on the right and fades into the band toward the
+       left, so the title and description stay on a plain background. */
+    background-color: #f1f4f8;
+    background-image:
+        linear-gradient(90deg, #f1f4f8 0%, #f1f4f8 38%, rgba(241, 244, 248, 0.82) 62%, rgba(241, 244, 248, 0.35) 100%),
+        url('assets/images/header-backdrop.jpg');
+    background-repeat: no-repeat;
+    /* The image is only the right-hand part of the photo, drawn over the right
+       ~62% of the band at close to its natural size (sharp on 2x screens). */
+    background-position: center, right center;
+    background-size: auto, max(62%, 660px) auto;
+}
+.page-header-inner {
+    padding-top: clamp(1.75rem, 4vw, 2.75rem);
+    padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+@media (min-width: 1000px) {
+    .page-header-inner:has(> .page-header-links, > .page-header-row) {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+        column-gap: 3rem; row-gap: 0.75rem; align-items: end;
+    }
+    .page-header-inner > .page-header-links,
+    .page-header-inner > .page-header-row {
+        grid-column: 2; grid-row: 1 / span 2; align-self: end;
+        justify-content: flex-end; margin-top: 0;
+    }
+    .page-header-inner > .page-header-row .page-header-links { justify-content: flex-end; }
+    .page-header-inner > .page-header-row .home-profiles {
+        padding: 0 1rem; border-left: 0; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82); color: var(--ink);
+    }
+    .page-header-inner > .page-header-row .home-profiles a { color: var(--ink); }
+}
+@media (max-width: 640px) {
+    /* On phones the text spans the full width: fade from the bottom up so the
+       photo shows only as a soft wash behind the top of the header. */
+    .page-header {
+        background-image:
+            linear-gradient(180deg, rgba(241, 244, 248, 0.55) 0%, rgba(241, 244, 248, 0.9) 45%, #f1f4f8 80%),
+            url('assets/images/header-backdrop.jpg');
+        background-position: center, right 30%;
+        background-size: auto, cover;
+    }
+}
+
+/* ==========================================================================
+   Teaching page (teaching.html, 2026-12): one page with three sections, laid
+   out like Insights. Sub-headings inside a section; serif book title.
+   Jump-link targets clear the sticky top bar on every page.
+   ========================================================================== */
+.teach-subhead { font-size: 1.25rem; font-weight: 600; color: var(--ink); margin: 2.25rem 0 1rem; }
+.ins-section-head + .teach-subhead { margin-top: 0.5rem; }
+.textbook-details h3.textbook-title { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+main > section[id] { scroll-margin-top: 64px; }
+@media (max-width: 640px) {
+    main > section[id] { scroll-margin-top: 86px; }
+}
+/* On teaching.html the text blocks line up with the section heading instead of
+   sitting in a centered 900px column (as they did on the old separate pages). */
+#macro-labor .about-content,
+#research-associates .about-content { margin-left: 0; max-width: 880px; }
+#macro-labor .research-interests { margin-top: 0; background: #ffffff; border: 1px solid var(--line); border-radius: 10px; }
+#macro-labor .research-interests h3 { font-size: 1.125rem; }
+#research-associates .research-interests { margin-top: 0; padding: 0; background: none; border: 0; }
+
+/* Teaching: compact Macro-Labor section (2026-12). Parts and special topics in
+   two columns; each part's topic list folds into a "Topics covered" toggle;
+   Course Materials puts Resources and Audience side by side. */
+.teach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1rem; }
+.teach-grid > .paper-card, .teach-grid > .conference-card { margin: 0; }
+.teach-more { margin-top: 0.75rem; }
+.teach-more > summary {
+    display: inline-flex; align-items: center; gap: 0.4em; min-height: 40px;
+    cursor: pointer; list-style: none;
+    font-weight: 600; font-size: 0.9375rem; color: var(--blue);
+}
+.teach-more > summary::-webkit-details-marker { display: none; }
+.teach-more > summary::after {
+    content: ""; width: 0.4em; height: 0.4em;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg); transition: transform 0.15s ease;
+}
+.teach-more[open] > summary::after { transform: translateY(0.1em) rotate(225deg); }
+.teach-more > ul { margin-top: 0.25rem !important; }
+#macro-labor .about-content p { margin-bottom: 1rem !important; }
+@media (min-width: 760px) {
+    #macro-labor .research-interests {
+        display: grid; grid-template-rows: auto auto; grid-auto-flow: column;
+        grid-auto-columns: 1fr; column-gap: 2.5rem; row-gap: 0.5rem;
+    }
+    #macro-labor .research-interests h3 { margin-top: 0 !important; }
+}
+.teach-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+#macro-labor .about-content p { font-size: 1.0625rem !important; line-height: 1.7 !important; }
+@media (max-width: 640px) {
+    #macro-labor .paper-description p,
+    #macro-labor .conference-description p,
+    #macro-labor .about-content p,
+    #macro-labor .research-interests li { font-size: 1rem !important; line-height: 1.6 !important; }
+    #macro-labor .paper-card, #macro-labor .conference-card { padding: 1.125rem; }
+}
