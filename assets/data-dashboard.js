@@ -1992,17 +1992,46 @@ function breakevenNote(country, st, spec) {
    Inputs come from the page's own data, so the calculator follows each refresh:
    BE_SPL_* (full-sample drift; the KPIs use the same baseline) and LFT_LF_ACTUAL
    (labor force level, thousands; a missing month, e.g. October 2025, takes the
-   nearest reading). U.S. only: Canada's labor force level is not in the site data
-   yet; for Canada the section says so instead. GA4: calc_select_month, calc_adjust. */
-var BEC = { ready: false, sel: null, mode: 'sr', own: false, u: 4.4, g: 1, j: 0, lf: null, lfDate: null, scrolled: false, cat: null };
-var BEC_UBAR = 4.4;
+   nearest reading). Canada (since 2026-12-03): BE_SR_CA / BE_LR_CA, PAYROLL_MA12_CA
+   (12-month SEPH average) and LF_LEVEL_CA, exported by compute_breakeven_CA.py;
+   u-bar 6.0; its latest month is SEPH's last. GA4: calc_select_month, calc_adjust. */
+var BEC = { ready: false, country: 'US', sel: null, selBy: {}, mode: 'sr', own: false, u: 4.4, g: 1, j: 0, lf: null, lfDate: null, scrolled: false, cat: null };
 function becAvailable() {
     return typeof BE_SPL_DATES !== 'undefined' && typeof BE_SPL_NOW !== 'undefined' && typeof BE_SPL_SR_FULL !== 'undefined' &&
         typeof BE_SPL_LR_FULL !== 'undefined' && typeof BE_SPL_PAY_MA12 !== 'undefined' &&
         typeof LFT_DATES !== 'undefined' && typeof LFT_LF_ACTUAL !== 'undefined';
 }
-function becNowIdx() { return BE_SPL_DATES.indexOf(BE_SPL_NOW); }
-/* labor force (thousands) at a month, or the nearest month that has a reading */
+/* Canada needs the two arrays compute_breakeven_CA.py has exported since 2026-12-03 */
+function becAvailableCA() {
+    return typeof BE_DATES_CA !== 'undefined' && typeof BE_SR_CA !== 'undefined' && typeof BE_LR_CA !== 'undefined' &&
+        typeof LF_LEVEL_CA !== 'undefined' && typeof PAYROLL_MA12_CA !== 'undefined';
+}
+/* Per-country inputs. `now` is the last month with breakeven, the 12-month average and the
+   labor force all present (Canada: SEPH ends before the LFS, so its latest month is earlier).
+   Ranges are the sliders' and the calculator chart's usual spans; they widen to fit a month. */
+var BEC_SRC = {};
+function becSrc(country) {
+    if (BEC_SRC[country]) return BEC_SRC[country];
+    var s;
+    if (country === 'CA') {
+        if (!becAvailableCA()) return null;
+        s = { dates: BE_DATES_CA, sr: BE_SR_CA, lr: BE_LR_CA, ma: PAYROLL_MA12_CA, ubar: 6.0,
+              lf: function (i) { return plOk(LF_LEVEL_CA[i]) ? { v: LF_LEVEL_CA[i], date: BE_DATES_CA[i] } : null; },
+              payName: 'SEPH payroll employment', gRange: [-20, 120], jRange: [-50, 150], xRange: [-20, 100], yRange: [-40, 120] };
+    } else {
+        if (!becAvailable()) return null;
+        s = { dates: BE_SPL_DATES, sr: BE_SPL_SR_FULL, lr: BE_SPL_LR_FULL, ma: BE_SPL_PAY_MA12, ubar: 4.4,
+              lf: function (i) { return becLF(BE_SPL_DATES[i]); },
+              payName: 'total nonfarm payrolls', gRange: [-50, 300], jRange: [-200, 500], xRange: [-50, 250], yRange: [-100, 300] };
+    }
+    var ok = function (i) { return plOk(s.sr[i]) && plOk(s.lr[i]) && plOk(s.ma[i]) && !!s.lf(i); };
+    s.first = 0; while (s.first < s.dates.length && !ok(s.first)) s.first++;
+    s.now = s.dates.length - 1; while (s.now > s.first && !ok(s.now)) s.now--;
+    if (country === 'US') s.now = Math.min(s.now, BE_SPL_DATES.indexOf(BE_SPL_NOW));
+    BEC_SRC[country] = s;
+    return s;
+}
+/* U.S. labor force (thousands) at a month, or the nearest month that has a reading */
 function becLF(iso) {
     var k = LFT_DATES.indexOf(iso);
     if (k < 0) return null;
@@ -2048,7 +2077,8 @@ function becHtml(cat) {
         '<p class="dashboard-source" id="becalc-meta"></p></div>' +
         '<div class="be-calc-plot" id="becalc-plot" role="img"></div></div>' +
         '</div>' +
-        '<p class="be-calc-ca" hidden>The calculator covers the United States for now. Switch Country to United States to use it.</p>' +
+        /* shown only if this country's calculator inputs failed to load */
+        '<p class="be-calc-ca" hidden>The calculator data for this country could not be loaded.</p>' +
         '</section>';
 }
 
@@ -2061,28 +2091,30 @@ function becBounds(input, lo, hi, step, v) {
 }
 function becSyncInputs() {
     var u = document.getElementById('becalc-u'), g = document.getElementById('becalc-g'), j = document.getElementById('becalc-j');
-    if (!u) return;
+    var s = becSrc(BEC.country);
+    if (!u || !s) return;
     becBounds(u, 3, 8, 0.1, BEC.u);
-    becBounds(g, -50, 300, 1, BEC.g);
-    becBounds(j, -200, 500, 5, BEC.j);
+    becBounds(g, s.gRange[0], s.gRange[1], 1, BEC.g);
+    becBounds(j, s.jRange[0], s.jRange[1], s.jRange[1] - s.jRange[0] > 300 ? 5 : 1, BEC.j);
 }
 
 function becLoad(idx, mode, source) {
-    var now = becNowIdx();
-    idx = Math.max(0, Math.min(now, idx));
-    var iso = BE_SPL_DATES[idx];
-    var lf = becLF(iso);
-    var be = (mode === 'lr' ? BE_SPL_LR_FULL : BE_SPL_SR_FULL)[idx];
-    var j = BE_SPL_PAY_MA12[idx];
+    var s = becSrc(BEC.country);
+    if (!s) return;
+    idx = Math.max(s.first, Math.min(s.now, idx));
+    var iso = s.dates[idx];
+    var lf = s.lf(idx);
+    var be = (mode === 'lr' ? s.lr : s.sr)[idx];
+    var j = s.ma[idx];
     if (!lf || !plOk(be) || !plOk(j)) return;
-    BEC.sel = iso; BEC.mode = mode; BEC.own = false;
-    BEC.u = BEC_UBAR; BEC.lf = lf.v; BEC.lfDate = lf.date;
+    BEC.sel = iso; BEC.selBy[BEC.country] = iso; BEC.mode = mode; BEC.own = false;
+    BEC.u = s.ubar; BEC.lf = lf.v; BEC.lfDate = lf.date;
     BEC.g = becG(be, BEC.u);   /* exact, so the readout matches the chart; the slider shows it to its step */
     BEC.j = j;
     becSyncInputs();
     becRender();
     becRedrawMain();
-    if (source) ga('calc_select_month', { month: iso.slice(0, 7), horizon: mode, source: source, page: 'data', category: BEC.cat.id });
+    if (source) ga('calc_select_month', { month: iso.slice(0, 7), horizon: mode, source: source, country: BEC.country, page: 'data', category: BEC.cat.id });
 }
 function becRedrawMain() {
     var cat = BEC.cat, cs = cat.charts[0], entry = state[cat.id].charts[cs.id];
@@ -2090,6 +2122,7 @@ function becRedrawMain() {
 }
 
 function becRender() {
+    var s = becSrc(BEC.country);
     var lf = BEC.lf, be = becBe(BEC.g, BEC.u), j = BEC.j;
     var du = 12 * (be - j) / lf * 100, gap = Math.abs(j - be);
     var horizon = BEC.mode === 'lr' ? 'long-run' : 'short-run';
@@ -2108,32 +2141,36 @@ function becRender() {
         document.getElementById('becalc-' + k).setAttribute('aria-valuetext', document.getElementById('becalc-' + k + '-out').textContent);
     });
     document.getElementById('becalc-month').textContent = fmtMonthYear(BEC.sel);
-    var now = becNowIdx(), i = BE_SPL_DATES.indexOf(BEC.sel);
+    var i = s.dates.indexOf(BEC.sel);
     document.querySelectorAll('#becalc .be-step').forEach(function (b) {
         var step = parseInt(b.dataset.step, 10);
-        b.disabled = (step < 0 && i <= 0) || (step > 0 && i >= now);
+        b.disabled = (step < 0 && i <= s.first) || (step > 0 && i >= s.now);
     });
     document.querySelectorAll('#becalc .be-mode').forEach(function (b) {
         var on = !BEC.own && b.dataset.mode === BEC.mode;
         b.classList.toggle('active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    document.getElementById('becalc-meta').innerHTML = 'Labor force ' + (lf / 1000).toFixed(1) + ' million (' + fmtMonthYear(BEC.lfDate) + '). ' +
-        'Payroll growth is the 12-month average of monthly changes in total nonfarm payrolls. ' +
+    var meta = 'Labor force ' + (lf / 1000).toFixed(1) + ' million (' + fmtMonthYear(BEC.lfDate) + '). ' +
+        'Payroll growth is the 12-month average of monthly changes in ' + s.payName;
+    if (BEC.country === 'CA') meta += ', which runs through ' + fmtMonthYear(s.dates[s.now]) + '. ū starts at 6.0 percent';
+    document.getElementById('becalc-meta').innerHTML = meta + '. ' +
         'The change in unemployment is approximate: 12 &times; (breakeven &minus; payroll growth) &divide; labor force.';
     becPlot(be);
 }
 
 function becPlot(be) {
     var el = document.getElementById('becalc-plot');
-    if (!el || el.offsetParent === null || typeof Plotly === 'undefined') return;
-    var narrow = plNarrow(), u = BEC.u, g = BEC.g, j = BEC.j, lf = BEC.lf;
-    var x0 = Math.min(-50, g - 25), x1 = Math.max(250, g + 25);
-    var xs = [];
-    for (var x = x0; x <= x1 + 1e-9; x += 5) xs.push(x);
+    var s = becSrc(BEC.country);
+    if (!el || !s || el.offsetParent === null || typeof Plotly === 'undefined') return;
+    var narrow = plNarrow(), u = BEC.u, g = BEC.g, j = BEC.j;
+    var xr = s.xRange, edge = (xr[1] - xr[0]) / 12;
+    var x0 = Math.min(xr[0], g - edge), x1 = Math.max(xr[1], g + edge);
+    var xs = [], dx = (x1 - x0) / 60;
+    for (var x = x0; x <= x1 + 1e-9; x += dx) xs.push(x);
     if (xs[xs.length - 1] < x1) xs.push(x1);
     var ys = xs.map(function (v) { return becBe(v, u); });
-    var lo = Math.min(-100, j, be), hi = Math.max(300, j, be, ys[ys.length - 1]);
+    var lo = Math.min(s.yRange[0], j, be), hi = Math.max(s.yRange[1], j, be, ys[ys.length - 1]);
     var pad = (hi - lo) * 0.08, yr = [lo - pad, hi + pad];
     var falls = j >= be;
     var data = [
@@ -2184,13 +2221,14 @@ function becInit(cat) {
     BEC.ready = true; BEC.cat = cat;
     var box = document.getElementById('becalc');
     box.addEventListener('click', function (e) {
+        var s = becSrc(BEC.country);
         var st = e.target.closest('.be-step');
-        if (st && !st.disabled) {
-            becLoad(BE_SPL_DATES.indexOf(BEC.sel) + parseInt(st.dataset.step, 10), BEC.mode, 'stepper');
+        if (st && !st.disabled && s) {
+            becLoad(s.dates.indexOf(BEC.sel) + parseInt(st.dataset.step, 10), BEC.mode, 'stepper');
             return;
         }
         var md = e.target.closest('.be-mode');
-        if (md) becLoad(BE_SPL_DATES.indexOf(BEC.sel), md.dataset.mode, 'horizon');
+        if (md && s) becLoad(s.dates.indexOf(BEC.sel), md.dataset.mode, 'horizon');
     });
     ['u', 'g', 'j'].forEach(function (k) {
         var input = document.getElementById('becalc-' + k);
@@ -2202,33 +2240,44 @@ function becInit(cat) {
             if (!wasOwn) becRedrawMain();   /* clear the month band on the figure */
         });
         input.addEventListener('change', function () {
-            ga('calc_adjust', { input: { u: 'benchmark_rate', g: 'labor_force_growth', j: 'payroll_growth' }[k], page: 'data', category: cat.id });
+            ga('calc_adjust', { input: { u: 'benchmark_rate', g: 'labor_force_growth', j: 'payroll_growth' }[k], country: BEC.country, page: 'data', category: cat.id });
         });
     });
     becCountry(state[cat.id].country);
-    becLoad(becNowIdx(), 'sr', null);
 }
+/* Country switch: load that country's month (its last selected, else its latest). */
 function becCountry(country) {
     var box = document.getElementById('becalc');
-    if (!box) return;
-    box.querySelector('.be-calc-us').hidden = country === 'CA';
-    box.querySelector('.be-calc-ca').hidden = country !== 'CA';
-    if (country !== 'CA' && BEC.ready && BEC.sel) becRender();   /* redraw now that it is visible */
+    if (!box || !BEC.ready) return;
+    var s = becSrc(country);
+    box.querySelector('.be-calc-us').hidden = !s;
+    box.querySelector('.be-calc-ca').hidden = !!s;
+    if (!s) { BEC.country = country; BEC.sel = null; return; }
+    if (BEC.country !== country || !BEC.sel) {
+        BEC.country = country;
+        var keep = BEC.selBy[country] ? s.dates.indexOf(BEC.selBy[country]) : -1;
+        becLoad(keep >= 0 ? keep : s.now, BEC.mode, null);
+    } else {
+        becRender();   /* redraw now that it is visible */
+    }
 }
 /* the figure's month band: only while a month (not the reader's own numbers) is loaded */
 function becSelected(cat) {
-    return (cat.calculator && BEC.ready && !BEC.own && state[cat.id].country === 'US') ? BEC.sel : null;
+    return (cat.calculator && BEC.ready && !BEC.own && BEC.sel && state[cat.id].country === BEC.country) ? BEC.sel : null;
 }
+/* the latest month the calculator can load for the current country (for deep links) */
+function becLatest() { var s = becSrc(BEC.country); return s ? s.dates[s.now] : null; }
 /* a click on the breakeven figure loads that month (actual months only) */
 function becBindClick(cat, el) {
     if (!cat.calculator || el._becBound || typeof el.on !== 'function') return;
     el._becBound = true;
     el.classList.add('be-clickable');
     el.on('plotly_click', function (ev) {
-        if (!BEC.ready || state[cat.id].country !== 'US' || !ev || !ev.points || !ev.points.length) return;
+        var s = becSrc(state[cat.id].country);
+        if (!BEC.ready || !s || BEC.country !== state[cat.id].country || !ev || !ev.points || !ev.points.length) return;
         var iso = String(ev.points[0].x).slice(0, 7) + '-01';
-        var idx = BE_SPL_DATES.indexOf(iso);
-        if (idx < 0 || idx > becNowIdx()) return;
+        var idx = s.dates.indexOf(iso);
+        if (idx < s.first || idx > s.now) return;
         becLoad(idx, BEC.mode, 'chart');
         /* first click only: bring the readout into view if it is below the fold */
         var read = document.getElementById('becalc-read');
@@ -3191,8 +3240,8 @@ function buildShareHash(cat, chartId) {
     if (usOnly && spec0 && spec0.driftOptions && state[cat.id].drift !== 'full') params.push('dr=' + state[cat.id].drift);
     if (usOnly && spec0 && spec0.projectionToggle && state[cat.id].showProj === false) params.push('p=0');
     // Calculator month and horizon, when a month other than the latest is loaded.
-    if (cat.calculator && BEC.ready && !BEC.own && state[cat.id].country === 'US') {
-        if (BEC.sel !== BE_SPL_NOW) params.push('m=' + BEC.sel.slice(0, 7));
+    if (cat.calculator && BEC.ready && !BEC.own && BEC.sel && BEC.country === state[cat.id].country) {
+        if (BEC.sel !== becLatest()) params.push('m=' + BEC.sel.slice(0, 7));
         if (BEC.mode === 'lr') params.push('h=lr');
     }
     if (cat.ratePresets) params.push('rt=' + state[cat.id].rate);
@@ -3242,8 +3291,9 @@ function applyViewState(cat, params) {
     }
     if (params.dr === 'loc' || params.dr === 'full') updateDrift(cat, params.dr);
     if (params.p === '0') updateProjection(cat, false);
-    if (cat.calculator && BEC.ready && state[cat.id].country === 'US' && (params.m || params.h === 'lr')) {
-        var mIdx = params.m ? BE_SPL_DATES.indexOf(params.m + '-01') : becNowIdx();
+    if (cat.calculator && BEC.ready && becSrc(BEC.country) && (params.m || params.h === 'lr')) {
+        var bs = becSrc(BEC.country);
+        var mIdx = params.m ? bs.dates.indexOf(params.m + '-01') : bs.now;
         if (mIdx >= 0) becLoad(mIdx, params.h === 'lr' ? 'lr' : 'sr', null);
     }
     // Rate / Detail: validate against the declared presets so a hand-edited hash can't
