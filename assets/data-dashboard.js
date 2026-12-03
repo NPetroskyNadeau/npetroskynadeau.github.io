@@ -782,6 +782,9 @@ var CATEGORIES = [
     ],
     reference: 'Reference: Petrosky-Nadeau and Stewart, "<a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/07/breakeven-employment-growth/" target="_blank">Breakeven Employment Growth</a>," FRBSF Economic Letter 2024-18, 2024.',
     hasCountry: true,
+    // "What it means for unemployment" calculator under the figure (U.S. only for now).
+    // See the Breakeven calculator block after breakevenNote().
+    calculator: true,
     kpis: function (country, drift) {
         drift = drift || 'full';
         var isCA = country === 'CA';
@@ -845,7 +848,7 @@ var CATEGORIES = [
         smoothing: [
             { label: '12-mo avg', window: 12 },
             { label: '6-mo avg', window: 6 },
-            { label: 'No smoothing', window: 0 }
+            { label: 'None', window: 0 }   // 'None' (was 'No smoothing') so the row fits a 375px phone beside the Smoothing label
         ],
         // Endpoint-drift OVERLAY toggle (US only). Full-sample is the always-on
         // baseline; 'loc' ADDS the 36-month-drift lines on top for comparison
@@ -860,11 +863,11 @@ var CATEGORIES = [
             { label: 'Show', showProj: true },
             { label: 'Hide', showProj: false }
         ],
-        // Two-tier progressive disclosure (UI research, FRED model): keep the
-        // everyday rail to Country + Range; gate Smoothing, Endpoint drift, and
-        // Projection behind a "Chart options" disclosure below the chart. These
-        // are legibility/methodology/secondary controls, not the primary view.
-        advanced: ['smoothing', 'drift', 'projection'],
+        // Two-tier progressive disclosure (UI research, FRED model). Smoothing and
+        // Projection moved up to the everyday rail beside Country and Range
+        // (NPN, 2026-12-03); only the methodological Endpoint drift stays behind
+        // the "Chart options" disclosure below the chart.
+        advanced: ['drift'],
         build: function (country, ma, drift, showProj) {
             ma = (ma === undefined) ? 12 : ma;
             drift = drift || 'full';
@@ -1677,6 +1680,10 @@ function plotlyBreakeven(spec, ctx) {
 
     var shapes = [], ann = [{ text: spec.yLabel, xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom',
                              yshift: narrow ? 8 : 34 + extra, showarrow: false, font: { color: PL.muted, size: narrow ? 12 : 13 } }];
+    if (ctx.calcSel && X.indexOf(ctx.calcSel) >= 0) {   /* the month loaded in the calculator below */
+        shapes.push({ type: 'rect', xref: 'x', yref: 'paper', x0: plDateShift(ctx.calcSel, -15), x1: plDateShift(ctx.calcSel, 15),
+                      y0: 0, y1: 1, fillcolor: 'rgba(0,131,126,0.13)', line: { width: 0 }, layer: 'below' });
+    }
     if (hasProj) {
         shapes.push({ type: 'line', xref: 'x', yref: 'paper', x0: spec.histEnd, x1: spec.histEnd, y0: 0, y1: 1,
                       line: { color: PL.axis, width: 1, dash: 'dot' }, layer: 'below' });
@@ -1972,6 +1979,267 @@ function breakevenNote(country, st, spec) {
         (has2020 ? ' In 2020, payroll changes run beyond the chart&rsquo;s range of &plusmn;1,000 thousand jobs.' : '');
 }
 
+/* ---------- Breakeven calculator (NPN 2026-12-03) ----------
+   "What it means for unemployment", under the breakeven figure. Ported from the
+   Macro Labor course, Lecture 1 ("Try it: break-even job growth",
+   Course toolkit/web/ml_widgets.js, breakEven()), redrawn in Plotly and linked to
+   the figure: a click on a month (or the Month stepper) loads that month's
+   breakeven and the 12-month average of payroll growth into the sliders.
+     breakeven  dN* = (1 - ubar) x dLF   (dLF, dN, dN*: thousands of jobs a month)
+     change in unemployment ~ 12 x (dN* - dN) / LF   percentage points a year
+   Labor force growth is in thousands a month, the same units as payrolls (NPN,
+   2026-12-03; the lecture widget used percent a year). LF only enters the readout.
+   Inputs come from the page's own data, so the calculator follows each refresh:
+   BE_SPL_* (full-sample drift; the KPIs use the same baseline) and LFT_LF_ACTUAL
+   (labor force level, thousands; a missing month, e.g. October 2025, takes the
+   nearest reading). U.S. only: Canada's labor force level is not in the site data
+   yet; for Canada the section says so instead. GA4: calc_select_month, calc_adjust. */
+var BEC = { ready: false, sel: null, mode: 'sr', own: false, u: 4.4, g: 1, j: 0, lf: null, lfDate: null, scrolled: false, cat: null };
+var BEC_UBAR = 4.4;
+function becAvailable() {
+    return typeof BE_SPL_DATES !== 'undefined' && typeof BE_SPL_NOW !== 'undefined' && typeof BE_SPL_SR_FULL !== 'undefined' &&
+        typeof BE_SPL_LR_FULL !== 'undefined' && typeof BE_SPL_PAY_MA12 !== 'undefined' &&
+        typeof LFT_DATES !== 'undefined' && typeof LFT_LF_ACTUAL !== 'undefined';
+}
+function becNowIdx() { return BE_SPL_DATES.indexOf(BE_SPL_NOW); }
+/* labor force (thousands) at a month, or the nearest month that has a reading */
+function becLF(iso) {
+    var k = LFT_DATES.indexOf(iso);
+    if (k < 0) return null;
+    for (var d = 0; d < 24; d++) {
+        if (plOk(LFT_LF_ACTUAL[k - d])) return { v: LFT_LF_ACTUAL[k - d], date: LFT_DATES[k - d] };
+        if (plOk(LFT_LF_ACTUAL[k + d])) return { v: LFT_LF_ACTUAL[k + d], date: LFT_DATES[k + d] };
+    }
+    return null;
+}
+/* g: labor force growth, thousands a month */
+function becBe(g, u) { return (1 - u / 100) * g; }
+function becG(be, u) { return be / (1 - u / 100); }
+function becK(v) { return Math.round(v).toLocaleString('en-US') + 'K'; }
+
+function becHtml(cat) {
+    if (!becAvailable()) return '';
+    var slider = function (id, label) {
+        return '<div class="be-slider"><label for="becalc-' + id + '"><span>' + label + '</span>' +
+            '<output id="becalc-' + id + '-out" for="becalc-' + id + '"></output></label>' +
+            '<input type="range" id="becalc-' + id + '" data-k="' + id + '"></div>';
+    };
+    return '<section class="be-calc" id="becalc" aria-labelledby="becalc-h">' +
+        '<h3 id="becalc-h">What it means for unemployment</h3>' +
+        '<div class="be-calc-us">' +
+        '<p class="be-calc-hint">Select a month on the chart, step through the months, or set your own numbers. ' +
+        'Breakeven equals (1 &minus; &#363;) times the monthly growth of the labor force.</p>' +
+        '<div class="chart-controls be-calc-controls">' +
+        '<div class="chart-control-group" role="group" aria-label="Month">' +
+        '<span class="chart-control-label">Month</span>' +
+        '<button class="dash-toggle be-step" data-step="-1" aria-label="Previous month">&lsaquo;</button>' +
+        '<span class="be-month" id="becalc-month"></span>' +
+        '<button class="dash-toggle be-step" data-step="1" aria-label="Next month">&rsaquo;</button></div>' +
+        '<div class="chart-control-group" role="group" aria-label="Breakeven horizon">' +
+        '<span class="chart-control-label">Breakeven</span>' +
+        '<button class="dash-toggle be-mode" data-mode="sr" aria-pressed="true">Short run</button>' +
+        '<button class="dash-toggle be-mode" data-mode="lr" aria-pressed="false">Long run</button></div>' +
+        '</div>' +
+        '<p class="be-calc-read" id="becalc-read" aria-live="polite"></p>' +
+        '<div class="be-calc-grid"><div class="be-calc-sliders">' +
+        slider('u', 'Benchmark unemployment rate, &#363;') +
+        slider('g', 'Labor force growth, a month') +
+        slider('j', 'Payroll growth, a month') +
+        '<p class="dashboard-source" id="becalc-meta"></p></div>' +
+        '<div class="be-calc-plot" id="becalc-plot" role="img"></div></div>' +
+        '</div>' +
+        '<p class="be-calc-ca" hidden>The calculator covers the United States for now. Switch Country to United States to use it.</p>' +
+        '</section>';
+}
+
+/* set a slider's bounds so the value fits (2020 months run far outside the usual range) */
+function becBounds(input, lo, hi, step, v) {
+    var pad = (hi - lo) * 0.1;
+    if (v < lo) lo = Math.floor((v - pad) / step) * step;
+    if (v > hi) hi = Math.ceil((v + pad) / step) * step;
+    input.min = lo; input.max = hi; input.step = step; input.value = v;
+}
+function becSyncInputs() {
+    var u = document.getElementById('becalc-u'), g = document.getElementById('becalc-g'), j = document.getElementById('becalc-j');
+    if (!u) return;
+    becBounds(u, 3, 8, 0.1, BEC.u);
+    becBounds(g, -50, 300, 1, BEC.g);
+    becBounds(j, -200, 500, 5, BEC.j);
+}
+
+function becLoad(idx, mode, source) {
+    var now = becNowIdx();
+    idx = Math.max(0, Math.min(now, idx));
+    var iso = BE_SPL_DATES[idx];
+    var lf = becLF(iso);
+    var be = (mode === 'lr' ? BE_SPL_LR_FULL : BE_SPL_SR_FULL)[idx];
+    var j = BE_SPL_PAY_MA12[idx];
+    if (!lf || !plOk(be) || !plOk(j)) return;
+    BEC.sel = iso; BEC.mode = mode; BEC.own = false;
+    BEC.u = BEC_UBAR; BEC.lf = lf.v; BEC.lfDate = lf.date;
+    BEC.g = becG(be, BEC.u);   /* exact, so the readout matches the chart; the slider shows it to its step */
+    BEC.j = j;
+    becSyncInputs();
+    becRender();
+    becRedrawMain();
+    if (source) ga('calc_select_month', { month: iso.slice(0, 7), horizon: mode, source: source, page: 'data', category: BEC.cat.id });
+}
+function becRedrawMain() {
+    var cat = BEC.cat, cs = cat.charts[0], entry = state[cat.id].charts[cs.id];
+    if (entry && entry.plotly) renderPlotlyEntry(cat, cs, entry);
+}
+
+function becRender() {
+    var lf = BEC.lf, be = becBe(BEC.g, BEC.u), j = BEC.j;
+    var du = 12 * (be - j) / lf * 100, gap = Math.abs(j - be);
+    var horizon = BEC.mode === 'lr' ? 'long-run' : 'short-run';
+    var lead = BEC.own ? 'Your numbers' : fmtMonthYear(BEC.sel);
+    var pay = BEC.own ? 'payroll growth of <b>' + becK(j) + '</b> a month'
+                      : 'payroll growth of <b>' + becK(j) + '</b> a month (12-month average)';
+    var beTxt = (BEC.own ? 'a breakeven' : 'the ' + horizon + ' breakeven') + ' of <b>' + becK(be) + '</b>';
+    var rel = gap < 0.5 ? 'is at ' + beTxt : 'is <b>' + becK(gap) + '</b> ' + (j > be ? 'above ' : 'below ') + beTxt;
+    var eff = Math.abs(du) < 0.005 ? 'unemployment holds steady'
+        : 'unemployment ' + (du > 0 ? 'rises' : 'falls') + ' about <b>' + Math.abs(du).toFixed(2) + ' percentage points</b> a year';
+    document.getElementById('becalc-read').innerHTML = lead + ': ' + pay + ' ' + rel + ', so ' + eff + '.';
+    document.getElementById('becalc-u-out').textContent = BEC.u.toFixed(1) + '%';
+    document.getElementById('becalc-g-out').textContent = becK(BEC.g);
+    document.getElementById('becalc-j-out').textContent = becK(j);
+    ['u', 'g', 'j'].forEach(function (k) {
+        document.getElementById('becalc-' + k).setAttribute('aria-valuetext', document.getElementById('becalc-' + k + '-out').textContent);
+    });
+    document.getElementById('becalc-month').textContent = fmtMonthYear(BEC.sel);
+    var now = becNowIdx(), i = BE_SPL_DATES.indexOf(BEC.sel);
+    document.querySelectorAll('#becalc .be-step').forEach(function (b) {
+        var step = parseInt(b.dataset.step, 10);
+        b.disabled = (step < 0 && i <= 0) || (step > 0 && i >= now);
+    });
+    document.querySelectorAll('#becalc .be-mode').forEach(function (b) {
+        var on = !BEC.own && b.dataset.mode === BEC.mode;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.getElementById('becalc-meta').innerHTML = 'Labor force ' + (lf / 1000).toFixed(1) + ' million (' + fmtMonthYear(BEC.lfDate) + '). ' +
+        'Payroll growth is the 12-month average of monthly changes in total nonfarm payrolls. ' +
+        'The change in unemployment is approximate: 12 &times; (breakeven &minus; payroll growth) &divide; labor force.';
+    becPlot(be);
+}
+
+function becPlot(be) {
+    var el = document.getElementById('becalc-plot');
+    if (!el || el.offsetParent === null || typeof Plotly === 'undefined') return;
+    var narrow = plNarrow(), u = BEC.u, g = BEC.g, j = BEC.j, lf = BEC.lf;
+    var x0 = Math.min(-50, g - 25), x1 = Math.max(250, g + 25);
+    var xs = [];
+    for (var x = x0; x <= x1 + 1e-9; x += 5) xs.push(x);
+    if (xs[xs.length - 1] < x1) xs.push(x1);
+    var ys = xs.map(function (v) { return becBe(v, u); });
+    var lo = Math.min(-100, j, be), hi = Math.max(300, j, be, ys[ys.length - 1]);
+    var pad = (hi - lo) * 0.08, yr = [lo - pad, hi + pad];
+    var falls = j >= be;
+    var data = [
+        { x: xs, y: xs.map(function () { return yr[0]; }), mode: 'lines', line: { width: 0 }, hoverinfo: 'skip', showlegend: false },
+        { x: xs, y: ys, mode: 'lines', fill: 'tonexty', fillcolor: 'rgba(182,59,54,0.07)', line: { color: COL.navy, width: 3 }, hoverinfo: 'skip', showlegend: false },
+        { x: xs, y: xs.map(function () { return yr[1]; }), mode: 'lines', fill: 'tonexty', fillcolor: 'rgba(0,131,126,0.07)', line: { width: 0 }, hoverinfo: 'skip', showlegend: false },
+        { x: [g], y: [j], mode: 'markers', marker: { color: COL.teal, size: 9, line: { color: '#fff', width: 1.5 } }, hoverinfo: 'skip', showlegend: false },
+        { x: [g], y: [be], mode: 'markers', marker: { color: COL.navy, size: 13, line: { color: '#fff', width: 2 } }, hoverinfo: 'skip', showlegend: false }
+    ];
+    var shapes = [
+        { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: j, y1: j, line: { color: COL.teal, width: 2, dash: 'dash' } },
+        { type: 'line', x0: g, x1: g, y0: Math.min(be, j), y1: Math.max(be, j), line: { color: falls ? COL.teal : COL.red, width: 3 } }
+    ];
+    var fs = narrow ? 11 : 12;
+    var ann = [
+        { text: 'Thousands of jobs a month', xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', yshift: 6,
+          showarrow: false, font: { color: PL.muted, size: fs } },
+        { text: 'Above the line: unemployment falls', xref: 'paper', yref: 'paper', x: 0.02, y: 0.97, xanchor: 'left', yanchor: 'top',
+          showarrow: false, font: { color: '#00635f', size: fs } },
+        { text: 'Below the line: unemployment rises', xref: 'paper', yref: 'paper', x: 0.98, y: 0.03, xanchor: 'right', yanchor: 'bottom',
+          showarrow: false, font: { color: '#9a3430', size: fs } },
+        { text: 'Breakeven', x: xs[xs.length - 1], y: ys[ys.length - 1], xanchor: 'right', yanchor: 'bottom', yshift: 4,
+          showarrow: false, font: { color: COL.navy, size: fs } },
+        { text: 'Payroll growth', xref: 'paper', x: 1, y: j, xanchor: 'right', yanchor: j > ys[ys.length - 1] - (yr[1] - yr[0]) * 0.1 && j < ys[ys.length - 1] + (yr[1] - yr[0]) * 0.1 ? 'top' : 'bottom',
+          yshift: 0, showarrow: false, font: { color: '#00635f', size: fs } }
+    ];
+    var layout = {
+        font: { family: FONT, size: fs, color: PL.ink },
+        paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+        height: narrow ? 300 : 340,
+        margin: { l: narrow ? 44 : 52, r: 12, t: 28, b: 46 },
+        showlegend: false, dragmode: false, hovermode: false,
+        xaxis: { range: [x0, x1], fixedrange: true, dtick: plNiceStep(x1 - x0), zeroline: false, showgrid: false,
+                 linecolor: PL.axis, ticks: 'outside', tickcolor: PL.axis, tickfont: { color: PL.muted },
+                 title: { text: 'Labor force growth, thousands a month', font: { color: PL.muted, size: fs }, standoff: 8 } },
+        yaxis: { range: yr, fixedrange: true, gridcolor: PL.grid, zeroline: true, zerolinecolor: PL.axis, tickfont: { color: PL.muted },
+                 dtick: plNiceStep(yr[1] - yr[0]) },
+        shapes: shapes, annotations: ann
+    };
+    el.setAttribute('aria-label', 'Breakeven payroll growth against labor force growth at a benchmark unemployment rate of ' + u.toFixed(1) +
+        ' percent. With the labor force growing by ' + becK(g) + ' a month, breakeven is ' + becK(be) + ' jobs a month, against payroll growth of ' + becK(j) + '.');
+    Plotly.react(el, data, layout, { responsive: true, displayModeBar: false, staticPlot: true });
+}
+
+/* Bind the calculator once the tab is built (the plot needs a visible element). */
+function becInit(cat) {
+    if (BEC.ready || !document.getElementById('becalc')) return;
+    BEC.ready = true; BEC.cat = cat;
+    var box = document.getElementById('becalc');
+    box.addEventListener('click', function (e) {
+        var st = e.target.closest('.be-step');
+        if (st && !st.disabled) {
+            becLoad(BE_SPL_DATES.indexOf(BEC.sel) + parseInt(st.dataset.step, 10), BEC.mode, 'stepper');
+            return;
+        }
+        var md = e.target.closest('.be-mode');
+        if (md) becLoad(BE_SPL_DATES.indexOf(BEC.sel), md.dataset.mode, 'horizon');
+    });
+    ['u', 'g', 'j'].forEach(function (k) {
+        var input = document.getElementById('becalc-' + k);
+        input.addEventListener('input', function () {
+            var wasOwn = BEC.own;
+            BEC[k] = parseFloat(input.value);
+            BEC.own = true;
+            becRender();
+            if (!wasOwn) becRedrawMain();   /* clear the month band on the figure */
+        });
+        input.addEventListener('change', function () {
+            ga('calc_adjust', { input: { u: 'benchmark_rate', g: 'labor_force_growth', j: 'payroll_growth' }[k], page: 'data', category: cat.id });
+        });
+    });
+    becCountry(state[cat.id].country);
+    becLoad(becNowIdx(), 'sr', null);
+}
+function becCountry(country) {
+    var box = document.getElementById('becalc');
+    if (!box) return;
+    box.querySelector('.be-calc-us').hidden = country === 'CA';
+    box.querySelector('.be-calc-ca').hidden = country !== 'CA';
+    if (country !== 'CA' && BEC.ready && BEC.sel) becRender();   /* redraw now that it is visible */
+}
+/* the figure's month band: only while a month (not the reader's own numbers) is loaded */
+function becSelected(cat) {
+    return (cat.calculator && BEC.ready && !BEC.own && state[cat.id].country === 'US') ? BEC.sel : null;
+}
+/* a click on the breakeven figure loads that month (actual months only) */
+function becBindClick(cat, el) {
+    if (!cat.calculator || el._becBound || typeof el.on !== 'function') return;
+    el._becBound = true;
+    el.classList.add('be-clickable');
+    el.on('plotly_click', function (ev) {
+        if (!BEC.ready || state[cat.id].country !== 'US' || !ev || !ev.points || !ev.points.length) return;
+        var iso = String(ev.points[0].x).slice(0, 7) + '-01';
+        var idx = BE_SPL_DATES.indexOf(iso);
+        if (idx < 0 || idx > becNowIdx()) return;
+        becLoad(idx, BEC.mode, 'chart');
+        /* first click only: bring the readout into view if it is below the fold */
+        var read = document.getElementById('becalc-read');
+        if (!BEC.scrolled && read && read.getBoundingClientRect().top > window.innerHeight) {
+            BEC.scrolled = true;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            read.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        }
+    });
+}
+
 /* Draw (or redraw) a Plotly entry from the current state. A chart whose view is hidden
    (behind the View switch) is marked dirty and drawn when shown, so it sizes correctly. */
 function renderPlotlyEntry(cat, chartSpec, entry) {
@@ -2005,10 +2273,12 @@ function renderPlotlyEntry(cat, chartSpec, entry) {
     el.setAttribute('aria-label', ariaFor(chartSpec, spec));
     if (el.offsetParent === null) { entry.dirty = true; return; }
     entry.dirty = false;
-    var ctx = { country: st.country, narrow: plNarrow(), width: el.clientWidth || 1100, xRange: entry.xRange || null };
+    var ctx = { country: st.country, narrow: plNarrow(), width: el.clientWidth || 1100, xRange: entry.xRange || null,
+                calcSel: becSelected(cat) };
     var f = (chartSpec.plotly || plotlyLines)(spec, ctx, chartSpec);
     entry.legendRows = f.legendRows; entry.narrow = ctx.narrow;
     Plotly.react(el, f.data, f.layout, PL_CFG);
+    becBindClick(cat, el);
 }
 
 /* Redraw a Plotly entry on resize only when the layout would change: the phone
@@ -2448,7 +2718,7 @@ function panelHtml(cat) {
         // Dashboard-first ordering: numbers + chart(s) lead; prose sits below in
         // the "About this measure" box (open by default).
         body = '<div id="kpis_' + cat.id + '">' + kpis + '</div>' +
-            chartSwitchHtml(cat) + charts + dl + aboutHtml(cat) + technicalHtml(cat);
+            chartSwitchHtml(cat) + charts + dl + (cat.calculator ? becHtml(cat) : '') + aboutHtml(cat) + technicalHtml(cat);
     }
     return '<section class="dashboard-panel" id="panel-' + cat.id + '" role="tabpanel" ' +
         'aria-labelledby="tab-' + cat.id + '" tabindex="0" hidden>' +
@@ -2599,6 +2869,7 @@ function updateCountry(cat, country) {
     document.querySelectorAll('#panel-' + cat.id + ' .dash-drift-group, #panel-' + cat.id + ' .dash-proj-group').forEach(function (g) {
         g.style.display = country === 'CA' ? 'none' : '';
     });
+    if (cat.calculator) becCountry(country);
     ga('toggle_country', { country: country, page: 'data', category: cat.id });
 }
 
@@ -2914,6 +3185,16 @@ function buildShareHash(cat, chartId) {
     if (cat.hasCountry) params.push('c=' + state[cat.id].country);
     if (cat.chartToggle && chartId) params.push('v=' + chartId);
     if (state[cat.id].smoothing) params.push('s=' + state[cat.id].smoothing);
+    // Endpoint drift and projection (breakeven, US only): written only when not the default.
+    var spec0 = chartId ? cat.charts.find(function (c) { return c.id === chartId; }) : null;
+    var usOnly = !cat.hasCountry || state[cat.id].country === 'US';
+    if (usOnly && spec0 && spec0.driftOptions && state[cat.id].drift !== 'full') params.push('dr=' + state[cat.id].drift);
+    if (usOnly && spec0 && spec0.projectionToggle && state[cat.id].showProj === false) params.push('p=0');
+    // Calculator month and horizon, when a month other than the latest is loaded.
+    if (cat.calculator && BEC.ready && !BEC.own && state[cat.id].country === 'US') {
+        if (BEC.sel !== BE_SPL_NOW) params.push('m=' + BEC.sel.slice(0, 7));
+        if (BEC.mode === 'lr') params.push('h=lr');
+    }
     if (cat.ratePresets) params.push('rt=' + state[cat.id].rate);
     if (cat.detailPresets) params.push('dt=' + state[cat.id].detail);
     // rangePresets charts encode the trailing-year window as y=N; slider charts
@@ -2958,6 +3239,12 @@ function applyViewState(cat, params) {
     if (params.s) {
         var w = parseInt(params.s, 10);
         if (!isNaN(w)) updateSmoothing(cat, w);
+    }
+    if (params.dr === 'loc' || params.dr === 'full') updateDrift(cat, params.dr);
+    if (params.p === '0') updateProjection(cat, false);
+    if (cat.calculator && BEC.ready && state[cat.id].country === 'US' && (params.m || params.h === 'lr')) {
+        var mIdx = params.m ? BE_SPL_DATES.indexOf(params.m + '-01') : becNowIdx();
+        if (mIdx >= 0) becLoad(mIdx, params.h === 'lr' ? 'lr' : 'sr', null);
     }
     // Rate / Detail: validate against the declared presets so a hand-edited hash can't
     // put the category into a state no button represents.
@@ -3077,6 +3364,7 @@ function activate(catId, fromHash) {
     if (!built[catId] && renderable) {
         cat.charts.forEach(function (chartSpec) { buildChart(cat, chartSpec); });
         built[catId] = true;
+        if (cat.calculator) becInit(cat);
     } else if (built[catId]) {
         // ensure correct sizing after being unhidden
         cat.charts.forEach(function (chartSpec) {
@@ -3084,6 +3372,7 @@ function activate(catId, fromHash) {
             if (pe && pe.plotly) { renderPlotlyEntry(cat, chartSpec, pe); return; }
             entryCharts(pe).forEach(function (c) { c.resize(); });
         });
+        if (cat.calculator) becCountry(state[catId].country);
     }
     if (!fromHash) history.replaceState(null, '', '#' + catId);
     ga('select_category', { category: catId, page: 'data' });

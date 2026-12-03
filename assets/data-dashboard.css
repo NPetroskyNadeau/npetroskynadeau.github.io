@@ -664,3 +664,45 @@
 @media (prefers-reduced-motion: reduce) {
     .data-catalog .ins-card { transform: none; transition: none; }
 }
+
+/* ---- Breakeven calculator, "What it means for unemployment" (NPN 2026-12-03) ----
+   Under the breakeven figure; a click on a month loads it here. Ported from the Macro
+   Labor course's Lecture 1 widget. Same toggles and source text as the figure. */
+.be-calc { margin: 1.75rem 0 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e2e6ec; }
+.be-calc h3 { font-size: 1.15rem; color: #1a2332; margin: 0 0 0.35rem; text-align: left; }
+.be-calc-hint { font-size: 0.9rem; color: #555; margin: 0 0 0.5rem; max-width: 46rem; }
+.be-calc-controls { justify-content: flex-start; }
+.be-step { min-width: 2.1rem; padding-left: 0.5rem; padding-right: 0.5rem; font-size: 1rem; line-height: 1.1; }
+.be-step:disabled { opacity: 0.4; cursor: default; }
+.be-step:disabled:hover { background-color: #f0f0f0; border-color: #ccc; }
+.be-month { min-width: 5.6rem; text-align: center; font-size: 0.92rem; font-weight: 600; color: #1a2332; font-variant-numeric: tabular-nums; }
+.be-calc-read {
+    margin: 0.9rem 0 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #00837E;
+    background: #f3f7f7;
+    font-size: 1.02rem;
+    line-height: 1.55;
+    color: #1a2332;
+    max-width: 52rem;
+}
+.be-calc-read b { font-weight: 600; }
+.be-calc-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem 2.25rem; align-items: start; }
+.be-slider { margin: 0 0 1.1rem; }
+.be-slider label { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; color: #555; font-weight: 500; margin-bottom: 0.3rem; }
+.be-slider output { color: #1a2332; font-weight: 600; font-variant-numeric: tabular-nums; }
+.be-slider input[type="range"] { width: 100%; accent-color: #2c5aa0; margin: 0; }
+.be-slider input[type="range"]:focus-visible { outline: 2px solid #2c5aa0; outline-offset: 3px; }
+.be-calc-plot { width: 100%; min-height: 340px; }
+.be-calc-ca { font-size: 0.92rem; color: #555; margin: 0.25rem 0 0; }
+.dashboard-plot.be-clickable .nsewdrag { cursor: pointer; }
+@media (max-width: 760px) {
+    .be-calc-grid { grid-template-columns: minmax(0, 1fr); }
+    .be-calc-plot { min-height: 300px; }
+}
+/* Smoothing moved up to the breakeven head row (2026-12-03): tighter on phones so its
+   three pills fit beside the label at 375px instead of scrolling. */
+@media (max-width: 600px) {
+    .chart-control-group:has(.dash-smooth) { gap: 0.35rem; }
+    .chart-control-group:has(.dash-smooth) > .dash-toggle { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
