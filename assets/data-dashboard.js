@@ -3065,7 +3065,7 @@ function bevInit(cat) {
         BEV.d = BEV_DEF.d; BEV.chi = BEV_DEF.chi; BEV.nu = BEV_DEF.nu; bevSetSliders(); bevDraw(); ga('bev_reset', { category: 'beveridge-curve' });
     });
     root.querySelector('.bev-link').addEventListener('click', function (e) {
-        var url = location.href.split('#')[0] + bevHash();
+        var url = shareUrl(bevHash());
         history.replaceState(null, '', bevHash());
         if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
         var t = e.currentTarget.querySelector('.dash-share-text'); t.textContent = 'Link copied'; setTimeout(function () { t.textContent = 'Copy link to this view'; }, 1800);
@@ -3568,6 +3568,14 @@ function setChartRange(catId, chartId, lo, hi) {
     // fire the slider's own handler (clears any active preset + redraws)
     maxI.dispatchEvent(new Event('input', { bubbles: true }));
 }
+/* Share links go through share/<tab>.html (v10.10, 2026-12-07): link previewers ignore the
+   # in data.html#<tab>, so only a page of its own can show that tab's preview. The share page
+   sends the visitor on to data.html#<tab>?<params>. Pages are built by og_card_build/build_og_card.py. */
+function shareUrl(hash) {
+    var s = hash.replace(/^#/, ''), q = s.indexOf('?');
+    var tab = q >= 0 ? s.slice(0, q) : s, params = q >= 0 ? s.slice(q + 1) : '';
+    return new URL('share/' + tab + '.html' + (params ? '?' + params : ''), location.href.split('#')[0].split('?')[0]).href;
+}
 function buildShareHash(cat, chartId) {
     var params = [];
     if (cat.hasCountry) params.push('c=' + state[cat.id].country);
@@ -3662,7 +3670,7 @@ function copyShareLink(btn) {
     var catId = btn.dataset.cat, chartId = btn.dataset.chart;
     var cat = CATEGORIES.find(function (c) { return c.id === catId; });
     if (!cat) return;
-    var url = location.origin + location.pathname + buildShareHash(cat, chartId);
+    var url = shareUrl(buildShareHash(cat, chartId));
     var done = function () {
         var label = btn.querySelector('.dash-share-text') || btn;
         var prev = label.textContent;
