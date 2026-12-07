@@ -1536,6 +1536,44 @@ var CATEGORIES = [
         { label: 'Data', html: '<p>Monthly, seasonally adjusted BLS series for individuals aged 16 and over: the labor force status flows LNS17400000 (employment to unemployment), LNS17600000 (not in the labor force to unemployment), LNS17100000 (unemployment to employment) and LNS17900000 (unemployment to not in the labor force), together with the employment and unemployment levels LNS12000000 and LNS13000000. The labor force is the sum of the two levels.</p><p>The sample begins in January 1990. BLS publishes the labor force status flows from February 1990 onward.</p><p>The Current Population Survey was not collected in October 2025, so no series is available for that month. Because the flow rates compare consecutive months, they are also undefined for November 2025. The lines break across the missing months rather than interpolating them.</p>' }
     ]
 }
+,
+
+/* --- 6. Beveridge curve (NPN 2026-12-07; data: beveridge_data.js) --------- */
+/* Ported from Macro Labor Lecture 2, "The model Beveridge curve against the data"
+   (Course toolkit charts.html, modelBeveridge()). The figure, sliders and readout
+   are drawn by the bev*() module (cat.bev), not by the generic chart path. */
+{
+    id: 'beveridge-curve',
+    tab: 'Beveridge Curve',
+    requires: ['BEV_DATES', 'BEV_U', 'BEV_V', 'BEV_CALIB'],
+    heading: 'The Beveridge Curve: Job Openings and Unemployment',
+    prose: [
+        'The Beveridge curve plots job openings against unemployment, each as a share of the labor force. When employers step up hiring, openings rise and unemployment falls, tracing out a downward-sloping curve. A move <em>along</em> the curve reflects a change in the demand for workers relative to the pool of job seekers. A <em>shift</em> of the curve reflects a change in how often jobs end or in how readily job seekers and openings come together, called matching efficiency.',
+        'The curve comes from a simple model of worker flows. Workers lose their jobs at the separation rate &delta;, and unemployed workers find jobs at a rate that rises with the number of openings per unemployed person, a measure called labor market tightness. Unemployment holds steady when the two flows balance. The readout applies this logic to any selected month: given that month&rsquo;s openings per unemployed person, it reports the unemployment rate the model would settle at in the long run.',
+        'Since the curve is a steady-state, or long-run, relationship, months off the curve do not necessarily signal a shift. In the short run, unemployment adjusts slowly: in a recession openings fall first and unemployment catches up later, and in a recovery the reverse. As such, the data loop around the curve rather than slide along it.',
+        'We use the curve of Bok and others (2022), built on the matching function of den Haan, Ramey and Watson (2000). Because no more than all job seekers can find a job in a month, the curve is steep at low unemployment and flat at high unemployment. In other words, pushing unemployment down from low levels takes ever more openings, while openings can fall a long way with little rise in unemployment. That shape was the basis for arguing in 2022 that a soft landing was possible. The coral and gold dots since March 2022 show what followed.',
+        '<strong>Try this.</strong> Step back to July 2009. With about 0.15 openings per unemployed person, the curve puts unemployment at 11 percent, yet the actual rate was 9.5 percent and still rising. Then raise the separation rate or lower matching efficiency to shift the curve out, or change the curvature to see the steep end bend.'
+    ],
+    reference: 'References: den Haan, Ramey and Watson, 2000, &ldquo;Job Destruction and Propagation of Shocks,&rdquo; <em>American Economic Review</em> 90(3); Crust, Lansing and Petrosky-Nadeau, &ldquo;Reducing Inflation along a Nonlinear Phillips Curve,&rdquo; FRBSF Economic Letter 2023-17; Bok, Petrosky-Nadeau, Valletta and Yilma, &ldquo;<a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/08/finding-soft-landing-along-beveridge-curve/" target="_blank">Finding a Soft Landing along the Beveridge Curve</a>,&rdquo; FRBSF Economic Letter 2022-24; Bi, Traum, Woodward and Petrosky-Nadeau, 2025, &ldquo;Firm Search in the Labor Market: Evidence from Help-Wanted Advertisements,&rdquo; FRBSF Working Paper 2025-13.',
+    hasCountry: false,
+    bev: true,
+    kpis: function () {
+        var i = BEV_DATES.length - 1, th = BEV_V[i] / BEV_U[i];
+        var m = fmtMonthYear(BEV_DATES[i] + '-01');
+        return [
+            { value: BEV_V[i].toFixed(1) + '%', label: 'Vacancy rate', note: m, color: 'navy' },
+            { value: BEV_U[i].toFixed(1) + '%', label: 'Unemployment rate', note: m, color: 'teal' },
+            { value: th.toFixed(2), label: 'Openings per unemployed person', note: 'Dec. 2000&ndash;Feb. 2020 average ' + BEV_CALIB.thetabar.toFixed(2), color: 'gray' }
+        ];
+    },
+    charts: [],
+    download: { href: 'assets/data/beveridge_tool_data.csv', label: 'Download the data (CSV)', note: 'monthly vacancy and unemployment rates since 1948, and the calibration' },
+    technical: [
+        { label: 'Model', html: '<p>Steady-state unemployment equates inflows, &delta;(1 &minus; <em>u</em>), with outflows, <em>f</em>(&theta;) <em>u</em>, so <em>u</em> = &delta; / (&delta; + <em>f</em>(&theta;)), where &theta; = <em>v</em>/<em>u</em> is openings per unemployed person and <em>f</em> the monthly job-finding rate. The den Haan&ndash;Ramey&ndash;Watson job-finding rate is <em>f</em>(&theta;) = (1 + (&chi;&theta;)<sup>&minus;&nu;</sup>)<sup>&minus;1/&nu;</sup>. A higher matching efficiency &chi; raises job finding at every &theta;; the curvature &nu; sets how sharply job finding levels off toward one. As <em>f</em> approaches one, the curve turns vertical at <em>u</em> = &delta; / (&delta; + 1).</p>' },
+        { label: 'Parameters', html: '<p>The defaults are those of Bok and others (2022): &delta; = 2.9 percent a month, &chi; = 1.96 and &nu; = 1.00. They come from fitting the model by nonlinear least squares, choosing &chi; and &nu; to minimize the squared gaps between each month&rsquo;s unemployment rate and the curve&rsquo;s rate at that month&rsquo;s tightness. The separation rate &delta; is held fixed because the data cannot pin it down jointly with the other two (Crust, Lansing and Petrosky-Nadeau 2023). Over December 2000 to February 2020 (231 months), the curve accounts for 92 percent of the variation in the unemployment rate. The parameters stay fixed in this tool as new months of data arrive.</p>' },
+        { label: 'Data', html: '<p>Unemployment rate: Bureau of Labor Statistics (BLS) Current Population Survey (CPS). Vacancy rate: Job Openings and Labor Turnover Survey (JOLTS) openings divided by the civilian labor force from December 2000; earlier months use the help-wanted index of Bi and others (2025), scaled to the same definition. This differs from the BLS <em>job openings rate</em>, which divides openings by employment plus openings. Both series are seasonally adjusted. The CPS was not collected in October 2025, so that month is missing.</p>' }
+    ]
+}
 
 ]; /* end CATEGORIES */
 
@@ -2742,6 +2780,307 @@ function technicalHtml(cat) {
     return '<div class="dashboard-technical-row"><span class="dashboard-technical-label">Technical Details</span>' + btns + '</div>' + boxes;
 }
 
+
+/* ---------- Beveridge curve tool (NPN 2026-12-07) ----------
+   den Haan-Ramey-Watson matching with an efficiency parameter chi that scales tightness, as in
+   Crust, Lansing and Petrosky-Nadeau (2023):
+   f(th) = (1 + (chi th)^-nu)^(-1/nu), below one for any chi; steady state u = delta / (delta + f(th)).
+   Defaults (BEV_EST): the parameters of the curve in the B&P chart (delta 0.029, chi 1.964, nu 0.998),
+   recovered from its stored points (Data/fitted_models/BC_fitted.mat). Data and constants come from
+   assets/data/beveridge_data.js, written by export_website_beveridge.py (NPNs Data Tools). */
+var BEV = null;
+var BEV_OK = typeof BEV_EST !== 'undefined';   /* a missing data file must not stop the other tabs */
+var BEV_DEF = { d: BEV_OK ? 100 * BEV_EST.delta : 2.9, chi: BEV_OK ? BEV_EST.chi : 1.96, nu: BEV_OK ? BEV_EST.nu : 1.00, ax: 'zoom' };
+function bevMon(i) { var d = new Date(BEV_DATES[i] + '-01T00:00:00Z'); return d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ' + d.getUTCFullYear(); }
+function bevF(th, s) { return Math.pow(1 + Math.pow(s.chi * th, -s.nu), -1 / s.nu); }
+function bevSteadyU(th, s) { var d = s.d / 100; return 100 * d / (d + bevF(th, s)); }
+function bevCurve(s) {   /* tightness from 0.01 to 12 on a log grid */
+    var out = [];
+    for (var lt = Math.log(0.01); lt <= Math.log(12); lt += 0.01) {
+        var th = Math.exp(lt), u = bevSteadyU(th, s);
+        if (th * u <= 14) out.push([u, th * u]);
+    }
+    return out;
+}
+
+function bevHtml(cat) {
+    var sl = function (id, label) {
+        return '<div class="be-slider bev-slider" id="bev-row-' + id + '"><label for="bev-' + id + '"><span id="bev-lab-' + id + '">' + label + '</span>' +
+            '<output id="bev-' + id + '-out" for="bev-' + id + '"></output></label>' +
+            '<input type="range" id="bev-' + id + '" data-k="' + id + '" aria-labelledby="bev-lab-' + id + '"></div>';
+    };
+    return '<figure class="dashboard-chart-card dashboard-figure bev-figure" data-chart="bev">' +
+        '<div class="dashboard-figure-head"><h3>Job openings and unemployment, 1948&ndash;2026</h3>' +
+        '<div class="chart-controls">' +
+        '<div class="chart-control-group" role="group" aria-label="Month">' +
+        '<span class="chart-control-label">Month</span>' +
+        '<button class="dash-toggle be-step bev-step" data-step="-1" aria-label="Previous month">&lsaquo;</button>' +
+        '<span class="be-month" id="bev-month"></span>' +
+        '<button class="dash-toggle be-step bev-step" data-step="1" aria-label="Next month">&rsaquo;</button></div>' +
+        '</div></div>' +
+        '<div class="bev-grid">' +
+        '<p class="be-calc-read bev-read" id="bev-read" aria-live="polite"></p>' +
+        '<div class="bev-panel"><p class="bev-panel-h">Move the curve</p>' +
+        sl('d', 'Separation rate &delta;, a month') +
+        sl('a', 'Matching efficiency &chi;') +
+        sl('c', 'Curvature &nu;') +
+        '<button class="dash-toggle bev-reset" type="button">Reset to default</button>' +
+        '<p class="dashboard-source bev-meta">Defaults: the curve in Bok and others (2022), with &delta; = 2.9 percent, &chi; = 1.96 and &nu; = 1.00.</p>' +
+        '</div>' +
+        '<div class="dashboard-plot bev-plot" id="bev-plot" role="img"></div>' +
+        '</div>' +
+        '<p class="dashboard-source dashboard-note">Note: Each dot is one month. Teal marks normal times (2001&ndash;2017), coral the steep tradeoff (March 2022 to December 2024) and gold the months since; grey dots are the other months, fainter for 1948&ndash;2000. The blue line is the model Beveridge curve of Bok and others (2022). The ringed dot is the selected month: the dotted line through it holds openings per unemployed person fixed, and the hollow blue ring is where that line meets the Beveridge curve. Months with unemployment below 3 percent (1951&ndash;53) or above 10 percent (1982&ndash;83 and April to July 2020) lie beyond the default axes; choose Full range under Chart options to see them, drawn there in darker grey. Select a month on the chart or step through the months.</p>' +
+        '<p class="dashboard-source">Source: Bureau of Labor Statistics via FRED (JOLTS, Current Population Survey); help-wanted index from Bi and others (2025); author&rsquo;s calculations.</p>' +
+        '<div class="dash-advanced"><button class="dash-advanced-toggle" aria-expanded="false" data-target="advctl_bev">' +
+        '<span class="dash-advanced-gear" aria-hidden="true">⚙</span><span class="dash-advanced-label">Chart options</span>' +
+        '<span class="dash-advanced-caret" aria-hidden="true">▾</span></button>' +
+        '<div class="dash-advanced-body" id="advctl_bev" hidden><div class="chart-controls dash-advanced-rail">' +
+        '<div class="chart-control-group" role="group" aria-label="Axes"><span class="chart-control-label">Axes</span>' +
+        '<button class="dash-toggle bev-ax active" data-ax="zoom" aria-pressed="true">3&ndash;10% unemployment</button>' +
+        '<button class="dash-toggle bev-ax" data-ax="full" aria-pressed="false">Full range</button></div>' +
+        '</div></div></div>' +
+        '<div class="dash-share-row">' +
+        '<button class="dash-share bev-link" title="Copy a link that reopens this view"><span class="dash-share-text">Copy link to this view</span></button>' +
+        '<button class="dash-share bev-png" title="Download this chart as a PNG image">Download PNG</button>' +
+        '</div></figure>';
+}
+
+function bevSetSliders() {
+    var s = BEV, d = document.getElementById('bev-d'), a = document.getElementById('bev-a'), c = document.getElementById('bev-c');
+    d.min = 1; d.max = 5; d.step = 0.05; d.value = s.d;
+    a.min = 0.8; a.max = 3.5; a.step = 0.02; a.value = s.chi;
+    c.min = 0.3; c.max = 3; c.step = 0.02; c.value = s.nu;
+    bevOutputs();
+}
+function bevOutputs() {
+    var s = BEV;
+    var set = function (id, t) { var o = document.getElementById('bev-' + id + '-out'), i = document.getElementById('bev-' + id); o.textContent = t; i.setAttribute('aria-valuetext', t); };
+    set('d', s.d.toFixed(2) + '%');
+    set('a', s.chi.toFixed(2));
+    set('c', s.nu.toFixed(2));
+}
+function bevIsDefault() {
+    var s = BEV;
+    return Math.abs(s.d - BEV_DEF.d) < 1e-9 && Math.abs(s.chi - BEV_DEF.chi) < 1e-9 && Math.abs(s.nu - BEV_DEF.nu) < 1e-9;
+}
+var bevReadTimer = null;
+function bevReadout() {
+    var s = BEV, i = s.idx, u = BEV_U[i], v = BEV_V[i], th = v / u;
+    /* the gap is taken from the two rounded rates the sentence prints, so the arithmetic adds up */
+    var usR = Math.round(bevSteadyU(th, s) * 10) / 10, uR = Math.round(u * 10) / 10, gap = Math.round((uR - usR) * 10) / 10;
+    var who = bevIsDefault() ? 'the Beveridge curve' : 'your curve';
+    var html = 'In <b>' + fmtMonthYear(BEV_DATES[i] + '-01') + '</b> there were <b>' + th.toFixed(2) + '</b> job openings per unemployed person. ' +
+        'At that tightness, ' + who + ' puts unemployment at <b>' + usR.toFixed(1) + '%</b>; the actual rate was <b>' + uR.toFixed(1) + '%</b>' +
+        (gap === 0 ? ', on the curve.' : ', <b>' + Math.abs(gap).toFixed(1) + ' points ' + (gap < 0 ? 'below' : 'above') + '</b> it.');
+    /* debounce so a screen reader is not read every slider tick */
+    clearTimeout(bevReadTimer);
+    bevReadTimer = setTimeout(function () { document.getElementById('bev-read').innerHTML = html; }, 120);
+    document.getElementById('bev-month').textContent = bevMon(i);
+}
+
+/* Styled after NPN's B&P curves chart (NPNs Data Tools/Updates to B and P Curves, Config/config.m and
+   Functions/generateCharts.m, BC_steep_tradeoff_March2022_<month>.png), with the same settings: colours,
+   opacities, episode dates, marker areas, curve width, the 3-10 x 1-8 frame and a borderless legend at the
+   upper right. MATLAB marker sizes are areas in points squared on a 7 x 5 inch figure whose axes are about
+   390 points wide, so a diameter of sqrt(area) points is scaled by plot width / 390 to get pixels. */
+var BEV_EP = [   /* draw order; the grey months are not in the legend (as in B&P) and are explained in the note.
+       B&P starts in December 2000; the earlier months are fainter and smaller so they stay background. */
+    { key: 'early', name: '1948–2000', hover: 'Before December 2000', from: '0000-00', to: '2000-11', color: '#B2B2B2', op: 0.12, area: 10, legend: false },
+    { key: 'other', name: '2018–Feb 2022', hover: '2018 to February 2022', from: '2018-01', to: '2022-02', color: '#B2B2B2', op: 0.25, area: 15, legend: false },
+    /* thin darker outlines bring teal and gold up to about 3:1 against white (B&P has none) */
+    { key: 'normal', name: 'Normal times', hover: 'Normal times (Dec 2000 to Dec 2017)', from: '2000-12', to: '2017-12', color: '#00837E', op: 0.6, area: 35, edge: '#005F5B' },
+    { key: 'steep', name: 'Steep tradeoff times', hover: 'Steep tradeoff (Mar 2022 to Dec 2024)', from: '2022-03', to: '2024-12', color: '#DA6B5C', op: 0.9, area: 35 },
+    { key: 'recent', name: 'Recent (since Jan. 2025)', hover: 'Recent (since Jan 2025)', from: '2025-01', to: '9999-12', color: '#F0B921', op: 0.9, area: 35, edge: '#9A7600' }];
+var BEV_CURVE = '#2E5E8B', BEV_RING = '#2C3143';
+/* chart type: Figtree, the open-licence web font nearest Greycliff CF (B&P's font), with the site's stack behind it.
+   Plotly measures text when it draws, so the chart is redrawn once the font has loaded. */
+var BEV_FONT = "Figtree, " + FONT;
+if (document.fonts && document.fonts.load) document.fonts.load('16px Figtree').then(function () { if (typeof bevDraw === 'function') bevDraw(); }).catch(function () {});
+function bevEp(k) {
+    var d = BEV_DATES[k];
+    for (var e = 0; e < BEV_EP.length; e++) if (d >= BEV_EP[e].from && d <= BEV_EP[e].to) return BEV_EP[e];
+    return BEV_EP[0];
+}
+function bevFigure(el) {
+    var s = BEV, narrow = plNarrow(), n = BEV_DATES.length, i = s.idx;
+    var zoom = s.ax === 'zoom', xr = zoom ? [3, 10] : [0, 16], yr = zoom ? [1, 8] : [0, 8];
+    /* plot area: the guide's axes are about 5.4 x 4.1 inches (1.33:1), beside the sliders on wide screens */
+    var grid = el.parentNode, stacked = window.matchMedia('(max-width: 900px)').matches;
+    var avail = stacked ? (grid.clientWidth || 700) : (grid.clientWidth - 280 - 32), ml = 48, mr = 18, ratio = zoom ? 1.33 : 2.0;
+    var plotW, plotH;
+    /* phones: close to square, so the plot is not a thin strip */
+    if (narrow) { plotW = avail - ml - mr; plotH = Math.round(plotW / (zoom ? 0.95 : 1.6)); }
+    else {
+        /* fill the column beside the sliders, so the chart ends at the shared right edge */
+        plotW = avail - ml - mr; plotH = Math.round(plotW / ratio);
+        if (plotH > 560) { plotH = 560; plotW = Math.round(ratio * plotH); }
+    }
+    /* points to pixels, from the zoomed plot's width (full range keeps the same dot sizes) */
+    var k = Math.max(1.0, Math.min(1.7, (zoom ? plotW : plotW * 1.33 / 2) / 390));
+    var dia = function (area) { return Math.sqrt(area) * k; };
+    /* type: B&P sets 14 pt on axes about 390 pt wide; full size from a 600-px plot, scaled down to 72% on phones */
+    var fsc = Math.max(0.72, Math.min(1, plotW / 638)), fs = function (px) { return Math.round(px * fsc); };
+    var ht = '<b>%{customdata[1]}</b><br>Unemployment %{x:.2f}%<br>Vacancies %{y:.2f}%<br>Openings per unemployed %{customdata[2]}<extra></extra>';
+    var cd = function (j) { return [j, fmtMonthYear(BEV_DATES[j] + '-01'), (BEV_V[j] / BEV_U[j]).toFixed(2)]; };
+    /* months outside the zoomed frame (all grey ones): in Full range they get their own, darker trace so the
+       view shows what the default hides; in the zoomed view they are off the axes anyway */
+    var offFrame = function (j) { return BEV_U[j] < 3 || BEV_U[j] > 10 || BEV_V[j] < 1 || BEV_V[j] > 8; };
+    var hid = [];
+    if (!zoom) for (var h = 0; h < n; h++) if (offFrame(h) && bevEp(h).legend === false) hid.push(h);
+    var eps = BEV_EP.map(function (e, r) {
+        var ix = [];
+        for (var j = 0; j < n; j++) if (bevEp(j) === e && hid.indexOf(j) < 0) ix.push(j);
+        return { type: 'scatter', mode: 'markers', name: e.name, legendrank: 1 + r, showlegend: e.legend !== false,
+            x: ix.map(function (j) { return BEV_U[j]; }), y: ix.map(function (j) { return BEV_V[j]; }), customdata: ix.map(cd),
+            marker: { size: dia(e.area), color: e.color, opacity: e.op, line: e.edge ? { color: e.edge, width: 0.75 } : { width: 0 } },
+            /* the hover names the episode, so colour is not the only cue */
+            hovertemplate: ht.replace('<extra>', '<br><i>' + e.hover + '</i><extra>') };
+    });
+    var c = bevCurve(s);
+    var u = BEV_U[i], v = BEV_V[i], th = v / u, us = bevSteadyU(th, s);
+    /* the dotted ray stops 0.6 points past the farther of the month and the model point, and below 7.2 (the legend) */
+    var rayX = Math.min(xr[1], Math.max(u, us) + 0.6), yCap = yr[1] - 0.8;
+    var rayEnd = th * rayX > yCap ? [yCap / th, yCap] : [rayX, th * rayX];
+    var m22 = BEV_DATES.indexOf('2022-03'), ep = bevEp(i);
+    /* the guide's draw order: grey, normal times, curve, steep tradeoff, recent, highlighted months on top */
+    var hidTrace = { type: 'scatter', mode: 'markers', name: 'Outside the 3–10% view', legendrank: 9, showlegend: hid.length > 0,
+        x: hid.map(function (j) { return BEV_U[j]; }), y: hid.map(function (j) { return BEV_V[j]; }), customdata: hid.map(cd),
+        marker: { size: dia(35), color: '#6E6E6E', opacity: 0.75, line: { color: '#3A3A3A', width: 0.75 } },
+        hovertemplate: ht.replace('<extra>', '<br><i>Outside the 3–10% view</i><extra>') };
+    var data = [eps[0], eps[1], hidTrace, eps[2],
+        { type: 'scatter', mode: 'lines', name: bevIsDefault() ? 'Beveridge curve' : 'Your Beveridge curve', legendrank: 1,
+          x: c.map(function (p) { return p[0]; }), y: c.map(function (p) { return p[1]; }),
+          line: { color: BEV_CURVE, width: 4 * k }, hovertemplate: (bevIsDefault() ? 'Beveridge curve' : 'Your Beveridge curve') + '<br>Unemployment %{x:.1f}%<br>Vacancies %{y:.1f}%<extra></extra>' },
+        eps[3], eps[4],
+        { type: 'scatter', mode: 'lines', name: 'Same openings per unemployed', showlegend: false, x: [0, rayEnd[0]], y: [0, rayEnd[1]],
+          line: { color: '#5b5b5b', width: 1.4, dash: 'dot' }, hoverinfo: 'skip' },
+        { type: 'scatter', mode: 'markers', showlegend: false, x: [BEV_U[m22]], y: [BEV_V[m22]], hoverinfo: 'skip',
+          marker: { size: dia(175), color: '#DA6B5C', line: { width: 0 } } },
+        { type: 'scatter', mode: 'markers', showlegend: false, x: [u], y: [v], hoverinfo: 'skip',
+          marker: { size: dia(200), color: ep.color, line: { color: BEV_RING, width: 2.5 * k } } },
+        { type: 'scatter', mode: 'markers', name: 'Curve at same openings', showlegend: false, x: [us], y: [th * us], hoverinfo: 'skip',
+          marker: { size: dia(80), color: 'rgba(0,0,0,0)', line: { color: BEV_CURVE, width: 2.5 * k } } }
+    ];
+    /* legend: curve first, then the three episodes, as in B&P */
+    data[4].legendrank = 0;
+    /* arrow labels in the guide's style: "<- October 2026" to the right of the point, flipped near the right edge */
+    var lab = function (k, halo) {
+        var right = BEV_U[k] > xr[0] + 0.6 * (xr[1] - xr[0]), name = fmtMonthYear(BEV_DATES[k] + '-01');
+        return { x: BEV_U[k], y: BEV_V[k], text: right ? name + ' →' : '← ' + name, showarrow: false,
+            xanchor: right ? 'right' : 'left', xshift: (right ? -1 : 1) * (dia(200) / 2 + 5), yanchor: 'middle',
+            font: { size: fs(16), color: PL.ink }, bgcolor: halo ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0)' };
+    };
+    var ann = [
+        { xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', xshift: -6, yshift: 8, showarrow: false,
+          text: 'Job vacancy rate (%)', font: { size: fs(17), color: PL.ink } },
+        lab(i, us > xr[1])
+    ];
+    if (i !== m22) ann.push(lab(m22, false));
+    var a20 = BEV_DATES.indexOf('2020-04');   /* Full range: name the pandemic peak, the farthest hidden month */
+    if (!zoom && a20 >= 0 && i !== a20) ann.push(lab(a20, true));   /* halo: the label crosses the curve on narrow plots */
+    if (us > xr[1]) {   /* the curve point lies further along the curve, past the right edge: label the curve's end */
+        var cEnd = c.filter(function (p) { return p[0] <= xr[1] && p[1] != null; }).pop();
+        if (cEnd) ann.push({ x: xr[1], y: cEnd[1], text: 'Curve: ' + us.toFixed(1) + '% (off chart) →', showarrow: false,
+            xanchor: 'right', yanchor: 'bottom', yshift: 3 * k + 8, font: { size: fs(15), color: BEV_CURVE } });
+    }
+    var nLeg = data.filter(function (t) { return t.showlegend !== false; }).length;
+    var leg, mt = 44, mb = 66;
+    if (narrow) {
+        mb = 70 + nLeg * 22;
+        leg = { orientation: 'v', x: 0, y: -70 / plotH, xanchor: 'left', yanchor: 'top', font: { size: fs(17) }, traceorder: 'normal', itemsizing: 'constant' };
+    } else {
+        /* the guide's "northeast" legend with the box off: inside the empty upper-right corner, no frame or fill */
+        leg = { orientation: 'v', x: 0.99, y: 0.99, xanchor: 'right', yanchor: 'top', bgcolor: 'rgba(0,0,0,0)', borderwidth: 0,
+                font: { size: fs(17) }, traceorder: 'normal', itemwidth: 40, itemsizing: 'constant' };
+    }
+    var axis = { gridcolor: '#dcdcdc', zeroline: false, showline: true, linecolor: '#333', linewidth: 1.2,
+                 ticks: 'outside', ticklen: 6, tickcolor: '#333', tickfont: { size: fs(18), color: PL.ink }, fixedrange: true };
+    var layout = {
+        autosize: false, width: plotW + ml + mr, height: plotH + mt + mb,
+        font: { family: BEV_FONT, size: 14, color: PL.ink },
+        margin: { l: ml, r: mr, t: mt, b: mb }, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+        showlegend: true, hovermode: 'closest', legend: leg,
+        xaxis: Object.assign({ range: xr, dtick: zoom ? 1 : 2, title: { text: 'Unemployment rate (%)', font: { size: fs(17), color: PL.ink }, standoff: 10 } }, axis),
+        yaxis: Object.assign({ range: yr, dtick: 1 }, axis),
+        annotations: ann,
+        /* close the frame at the top and right in the grid colour, as B&P's grid does */
+        shapes: [{ type: 'rect', xref: 'paper', yref: 'paper', x0: 0, y0: 0, x1: 1, y1: 1, line: { color: '#dcdcdc', width: 1 }, layer: 'below' }]
+    };
+    return { data: data, layout: layout, plotH: plotH, narrow: narrow };
+}
+function bevDraw() {
+    var el = document.getElementById('bev-plot');
+    if (!el || el.offsetParent === null) return;
+    var f = bevFigure(el);
+    BEV.narrow = plNarrow();
+    Plotly.react(el, f.data, f.layout, PL_CFG);
+    var s = BEV, i = s.idx;
+    el.setAttribute('aria-label', 'Scatter of the monthly vacancy rate against the unemployment rate since 1948, with the Beveridge curve (' +
+        (bevIsDefault() ? 'default, ' : 'moved, ') + 'separation rate ' + s.d.toFixed(2) + '% a month, efficiency ' + s.chi.toFixed(2) + ', curvature ' + s.nu.toFixed(2) + '). Selected month ' + fmtMonthYear(BEV_DATES[i] + '-01') + '. The readout above gives the result.');
+    if (!el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.on('plotly_click', function (ev) {
+            var p = ev.points && ev.points[0];
+            if (!p || !p.customdata || p.customdata[0] == null) return;
+            bevSelect(p.customdata[0]);
+            ga('bev_select_month', { month: BEV_DATES[BEV.idx], source: 'chart', category: 'beveridge-curve' });
+        });
+    }
+    bevReadout();
+}
+function bevSelect(i) { BEV.idx = Math.max(0, Math.min(BEV_DATES.length - 1, i)); bevDraw(); }
+function bevSetAx(ax) {
+    BEV.ax = ax;
+    document.querySelectorAll('.bev-ax').forEach(function (b) { var on = b.dataset.ax === ax; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    bevDraw();
+}
+function bevHash() {
+    var s = BEV, p = [];
+    if (Math.abs(s.d - BEV_DEF.d) > 1e-9) p.push('d=' + s.d.toFixed(2));
+    if (Math.abs(s.chi - BEV_DEF.chi) > 1e-9) p.push('chi=' + s.chi.toFixed(2));
+    if (Math.abs(s.nu - BEV_DEF.nu) > 1e-9) p.push('nu=' + s.nu.toFixed(2));
+    if (s.idx !== BEV_DATES.length - 1) p.push('m=' + BEV_DATES[s.idx]);
+    if (s.ax !== 'zoom') p.push('ax=full');
+    return '#beveridge-curve' + (p.length ? '?' + p.join('&') : '');
+}
+function bevInit(cat) {
+    BEV = { d: BEV_DEF.d, chi: BEV_DEF.chi, nu: BEV_DEF.nu, ax: 'zoom', idx: BEV_DATES.length - 1 };
+    var q = parseHash(location.hash).params, num = function (x, lo, hi, dflt) { var v = parseFloat(x); return isNaN(v) ? dflt : Math.max(lo, Math.min(hi, v)); };
+    BEV.d = num(q.d, 1, 5, BEV.d); BEV.chi = num(q.chi, 0.8, 3.5, BEV.chi); BEV.nu = num(q.nu, 0.3, 3, BEV.nu);   /* earlier mockup keys (mf, eta, a) are ignored */
+    if (q.m && BEV_DATES.indexOf(q.m) >= 0) BEV.idx = BEV_DATES.indexOf(q.m);
+    if (q.ax === 'full') BEV.ax = 'full';
+    var root = document.querySelector('#panel-' + cat.id + ' .bev-figure');
+    root.querySelectorAll('.bev-ax').forEach(function (b) { b.addEventListener('click', function () { bevSetAx(b.dataset.ax); }); });
+    root.querySelectorAll('.bev-step').forEach(function (b) { b.addEventListener('click', function () { bevSelect(BEV.idx + parseInt(b.dataset.step, 10)); ga('bev_select_month', { month: BEV_DATES[BEV.idx], source: 'stepper', category: 'beveridge-curve' }); }); });
+    var adjT = null;
+    ['d', 'a', 'c'].forEach(function (k) {
+        document.getElementById('bev-' + k).addEventListener('input', function (e) {
+            var x = parseFloat(e.target.value);
+            if (k === 'd') BEV.d = x; else if (k === 'a') BEV.chi = x; else BEV.nu = x;
+            bevOutputs(); bevDraw();
+            clearTimeout(adjT); adjT = setTimeout(function () { ga('bev_adjust', { input: { d: 'separation_rate', a: 'matching_efficiency', c: 'curvature' }[k], category: 'beveridge-curve' }); }, 800);
+        });
+    });
+    root.querySelector('.bev-reset').addEventListener('click', function () {
+        BEV.d = BEV_DEF.d; BEV.chi = BEV_DEF.chi; BEV.nu = BEV_DEF.nu; bevSetSliders(); bevDraw(); ga('bev_reset', { category: 'beveridge-curve' });
+    });
+    root.querySelector('.bev-link').addEventListener('click', function (e) {
+        var url = location.href.split('#')[0] + bevHash();
+        history.replaceState(null, '', bevHash());
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+        var t = e.currentTarget.querySelector('.dash-share-text'); t.textContent = 'Link copied'; setTimeout(function () { t.textContent = 'Copy link to this view'; }, 1800);
+    });
+    root.querySelector('.bev-png').addEventListener('click', function () {
+        var L = document.getElementById('bev-plot').layout;
+        Plotly.downloadImage(document.getElementById('bev-plot'), { format: 'png', filename: 'beveridge-curve', width: 1200, height: Math.round(1200 * L.height / L.width) });
+    });
+    bevSetSliders();
+    if (BEV.ax === 'full') bevSetAx('full'); else bevDraw();
+    window.addEventListener('resize', function () {
+        clearTimeout(BEV.rt); BEV.rt = setTimeout(function () { if (BEV) bevDraw(); }, 150);
+    });
+}
+
 function panelHtml(cat) {
     var body;
     // Explicit "coming soon", OR a category whose data file failed to load:
@@ -2759,7 +3098,7 @@ function panelHtml(cat) {
         // Multi-chart categories can show one chart at a time (chartToggle); the
         // rest are hidden until selected. Single-chart categories render as before.
         var multi = cat.chartToggle && cat.charts.length > 1;
-        var charts = cat.charts.map(function (c, i) { return chartCardHtml(cat, c, multi && i > 0); }).join('');
+        var charts = cat.bev ? bevHtml(cat) : cat.charts.map(function (c, i) { return chartCardHtml(cat, c, multi && i > 0); }).join('');
         var dl = cat.download
             ? '<p class="dashboard-download"><a href="' + cat.download.href + '" download>' + cat.download.label + '</a>' +
               (cat.download.note ? ' &middot; ' + cat.download.note : '') + '</p>'
@@ -3415,6 +3754,7 @@ function activate(catId, fromHash) {
         cat.charts.forEach(function (chartSpec) { buildChart(cat, chartSpec); });
         built[catId] = true;
         if (cat.calculator) becInit(cat);
+        if (cat.bev) bevInit(cat);
     } else if (built[catId]) {
         // ensure correct sizing after being unhidden
         cat.charts.forEach(function (chartSpec) {
@@ -3423,6 +3763,7 @@ function activate(catId, fromHash) {
             entryCharts(pe).forEach(function (c) { c.resize(); });
         });
         if (cat.calculator) becCountry(state[catId].country);
+        if (cat.bev) bevDraw();
     }
     if (!fromHash) history.replaceState(null, '', '#' + catId);
     ga('select_category', { category: catId, page: 'data' });

@@ -706,3 +706,39 @@
     .chart-control-group:has(.dash-smooth) { gap: 0.35rem; }
     .chart-control-group:has(.dash-smooth) > .dash-toggle { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
+
+/* ---- Beveridge Curve tab (NPN 2026-12-07) ---------------------------------- */
+/* wide: readout across the top, sliders beside the chart */
+.bev-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); justify-content: start; gap: 0.75rem 2rem; align-items: start; margin-top: 0.6rem; }
+.bev-read { grid-column: 1 / -1; margin: 0; }
+.bev-panel { padding-top: 2.6rem; }
+.bev-panel-h { font-size: 0.95rem; font-weight: 600; color: #1a2332; margin: 0 0 0.75rem; }
+.bev-hint { font-weight: 400; color: #666; }
+.bev-reset { margin: 0.1rem 0 0.6rem; justify-self: start; }
+.bev-plot { min-height: 300px; }
+.bev-short { display: none; }
+/* stacked: chart, then the readout right above the sliders */
+@media (max-width: 900px) {
+  .bev-grid { grid-template-columns: minmax(0, 1fr); }
+  .bev-plot { width: 100%; order: -2; }
+  .bev-plot .svg-container { margin: 0 auto; }
+  .bev-read { order: -1; }
+  .bev-panel { padding-top: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
+  .bev-panel-h, .bev-reset, .bev-meta { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .bev-panel { display: block; }
+  .bev-long { display: none; }
+  .bev-short { display: inline; }
+  .bev-figure .dashboard-figure-head .chart-controls { align-items: stretch; }
+  .bev-figure .dashboard-figure-head .chart-control-group { flex-wrap: wrap; justify-content: flex-start; }
+  .bev-figure .dashboard-figure-head .chart-control-group > .chart-control-label { flex-basis: 100%; }
+}
+
+/* ---- One content column, ALL tabs (NPN 2026-12-07) ------------------------
+   Charts, notes, About and Technical details share one right edge: the panel is
+   capped and the text caps (820px, 52rem) are lifted inside it. */
+.dashboard-panel { max-width: 1080px; }
+.dashboard-panel .dashboard-prose,
+.dashboard-panel .dashboard-detail-box,
+.dashboard-panel .be-calc-read { max-width: none; }

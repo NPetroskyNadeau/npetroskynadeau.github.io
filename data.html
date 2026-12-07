@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, and the CPS flows into and out of unemployment.">
+    <meta name="description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, the CPS flows into and out of unemployment, and the Beveridge curve.">
     <meta name="author" content="Nicolas Petrosky-Nadeau">
     <title>Data - Nicolas Petrosky-Nadeau</title>
     <link rel="canonical" href="https://npetroskynadeau.github.io/data.html">
     <!-- Link previews (LinkedIn, Slack, email). Image: Claude support files/og_card_build/build_og_card.py -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Data - Nicolas Petrosky-Nadeau">
-    <meta property="og:description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, and the CPS flows into and out of unemployment.">
+    <meta property="og:description" content="Labor market data and estimates from the research of Nicolas Petrosky-Nadeau. Interactive charts of unemployment benchmarks, breakeven payroll growth, labor force trends, demographic composition, the CPS flows into and out of unemployment, and the Beveridge curve.">
     <meta property="og:url" content="https://npetroskynadeau.github.io/data.html">
     <meta property="og:site_name" content="Nicolas Petrosky-Nadeau">
     <meta property="og:image" content="https://npetroskynadeau.github.io/assets/images/og-data.png">
@@ -21,8 +21,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+    <!-- Figtree: the Beveridge Curve chart's type (nearest open font to the B&P charts' Greycliff CF) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="assets/data-dashboard.css?v=10.5">
+    <link rel="stylesheet" href="assets/data-dashboard.css?v=10.8">
     <!-- BEGIN GENERATED: data-jsonld (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
     <script type="application/ld+json">
     {
@@ -183,6 +185,34 @@
                 "encodingFormat": "text/csv",
                 "contentUrl": "https://npetroskynadeau.github.io/assets/data/urate_flows_data.csv"
               }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Beveridge Curve (United States, monthly)",
+              "description": "Monthly U.S. job openings and unemployment, each as a share of the labor force, since 1948 (JOLTS from December 2000, a help-wanted index before), with the model Beveridge curve of Bok, Petrosky-Nadeau, Valletta and Yilma (2022), FRBSF Economic Letter 2022-24.",
+              "url": "https://npetroskynadeau.github.io/data.html#beveridge-curve",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "1948-01/2026-10",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                }
+              ],
+              "variableMeasured": [
+                "Vacancy rate",
+                "Unemployment rate",
+                "Job openings per unemployed person",
+                "Model Beveridge curve"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/beveridge_tool_data.csv"
+              }
             }
           ]
         }
@@ -282,6 +312,13 @@
         <p class="ins-card-takeaway">Track U.S. flows into and out of unemployment and see how each contributes to the unemployment rate.</p></div>
       <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
     </a>
+    <a class="ins-card" href="#beveridge-curve" aria-labelledby="topic-5 question-5">
+      <img class="catalog-chart" src="assets/charts/data-tiles/beveridge-curve.png" width="1272" height="552" alt="Monthly U.S. vacancy and unemployment rates since 1948 with a model Beveridge curve.">
+      <div><h2 class="ins-card-title" id="topic-5">Beveridge Curve</h2>
+        <p class="catalog-question" id="question-5">How many job openings does it take to bring unemployment down?</p>
+        <p class="ins-card-takeaway">Compare job openings and unemployment since 1948 with a model Beveridge curve you can shift and bend.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
   </div>
   <!-- BEGIN GENERATED: data-latest (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
   <section class="data-latest" aria-labelledby="data-latest-title">
@@ -292,6 +329,7 @@
       <li><a href="#labor-force-trends">Labor Force Trends</a>. The U.S. labor force participation rate was 61.9% in October 2026. Holding each group's participation rate fixed and applying Census population projections, it is projected at 61.7% in May 2035, with a labor force of 177.5 million. <a class="data-latest-csv" href="assets/data/labor_force_trends_data.csv" download>CSV</a></li>
       <li><a href="#aging-participation">Demographic Composition</a>. U.S. participation was 61.6% in July 2026. Had the age mix of the population stayed as it was in January 2000, it would have been 66.4%: aging leaves the rate 4.8 percentage points lower. <a class="data-latest-csv" href="assets/data/demographic_cells_data.csv" download>CSV</a></li>
       <li><a href="#unemployment-flows">Unemployment Flows</a>. In October 2026, U.S. unemployment was 4.1%. That month, 48.0% of the previous month's unemployed left unemployment, and 2.1% of those not unemployed entered it. <a class="data-latest-csv" href="assets/data/urate_flows_data.csv" download>CSV</a></li>
+      <li><a href="#beveridge-curve">Beveridge Curve</a>. In October 2026, there were 1.09 job openings per unemployed person in the United States: a vacancy rate of 4.5% of the labor force against unemployment of 4.1%. <a class="data-latest-csv" href="assets/data/beveridge_tool_data.csv" download>CSV</a></li>
     </ul>
   </section>
   
@@ -365,9 +403,10 @@
     <script src="assets/data/labor_force_data.js"></script>
     <script src="assets/data/demographic_cells_data.js"></script>
     <script src="assets/data/urate_flows_data.js"></script>
+    <script src="assets/data/beveridge_data.js"></script>
 
     <!-- Dashboard shell + category registry -->
-    <script src="assets/data-dashboard.js?v=10.6"></script>
+    <script src="assets/data-dashboard.js?v=10.8"></script>
     </template>
     <script>
         function loadRequestedDashboard() {
