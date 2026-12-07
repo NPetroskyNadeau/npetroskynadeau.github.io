@@ -2810,7 +2810,7 @@ function bevHtml(cat) {
             '<input type="range" id="bev-' + id + '" data-k="' + id + '" aria-labelledby="bev-lab-' + id + '"></div>';
     };
     return '<figure class="dashboard-chart-card dashboard-figure bev-figure" data-chart="bev">' +
-        '<div class="dashboard-figure-head"><h3>Job openings and unemployment, 1948&ndash;2026</h3>' +
+        '<div class="dashboard-figure-head">' +   /* no h3 (NPN 2026-12-07): it repeated the tab title */
         '<div class="chart-controls">' +
         '<div class="chart-control-group" role="group" aria-label="Month">' +
         '<span class="chart-control-label">Month</span>' +
@@ -2986,7 +2986,7 @@ function bevFigure(el) {
     var nLeg = data.filter(function (t) { return t.showlegend !== false; }).length;
     var leg, mt = 44, mb = 66;
     if (narrow) {
-        mb = 70 + nLeg * 22;
+        mb = 56 + nLeg * 22;   /* trimmed 2026-12-07: less white space between the legend and the sliders */
         leg = { orientation: 'v', x: 0, y: -70 / plotH, xanchor: 'left', yanchor: 'top', font: { size: fs(17) }, traceorder: 'normal', itemsizing: 'constant' };
     } else {
         /* the guide's "northeast" legend with the box off: inside the empty upper-right corner, no frame or fill */

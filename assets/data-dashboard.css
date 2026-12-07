@@ -717,12 +717,12 @@
 .bev-reset { margin: 0.1rem 0 0.6rem; justify-self: start; }
 .bev-plot { min-height: 300px; }
 .bev-short { display: none; }
-/* stacked: chart, then the readout right above the sliders */
+/* stacked: chart, then the sliders, then the readout (NPN 2026-12-07: sliders sit right under the chart) */
 @media (max-width: 900px) {
   .bev-grid { grid-template-columns: minmax(0, 1fr); }
   .bev-plot { width: 100%; order: -2; }
   .bev-plot .svg-container { margin: 0 auto; }
-  .bev-read { order: -1; }
+  .bev-read { order: 1; margin-top: 0.5rem; }
   .bev-panel { padding-top: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
   .bev-panel-h, .bev-reset, .bev-meta { grid-column: 1 / -1; }
 }
