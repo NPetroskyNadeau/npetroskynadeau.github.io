@@ -465,6 +465,17 @@ main {
     font-weight: 600;
 }
 
+/* Sub-heading for the day-ahead junior workshop inside a conference card's program. Upright
+   and a step darker than the italic grey lines so it reads as a heading, with space above to
+   separate it from the main program's organizers line. */
+#conferences .workshop-heading {
+    color: #444;
+    font-style: normal;
+    font-weight: 600;
+    margin-top: 1.1rem;
+    margin-bottom: 0.3rem;
+}
+
 /* Compact Paper Cards (for Economic Letters) */
 .papers-list-compact {
     display: grid;
