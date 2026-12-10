@@ -1573,9 +1573,50 @@ var CATEGORIES = [
         { label: 'Parameters', html: '<p>The defaults are those of Bok and others (2022): &delta; = 2.9 percent a month, &chi; = 1.96 and &nu; = 1.00. They come from fitting the model by nonlinear least squares, choosing &chi; and &nu; to minimize the squared gaps between each month&rsquo;s unemployment rate and the curve&rsquo;s rate at that month&rsquo;s tightness. The separation rate &delta; is held fixed because the data cannot pin it down jointly with the other two (Crust, Lansing and Petrosky-Nadeau 2023). Over December 2000 to February 2020 (231 months), the curve accounts for 92 percent of the variation in the unemployment rate. The parameters stay fixed in this tool as new months of data arrive.</p>' },
         { label: 'Data', html: '<p>Unemployment rate: Bureau of Labor Statistics (BLS) Current Population Survey (CPS). Vacancy rate: Job Openings and Labor Turnover Survey (JOLTS) openings divided by the civilian labor force from December 2000; earlier months use the help-wanted index of Bi and others (2025), scaled to the same definition. This differs from the BLS <em>job openings rate</em>, which divides openings by employment plus openings. Both series are seasonally adjusted. The CPS was not collected in October 2025, so that month is missing.</p>' }
     ]
+},
+
+/* --- 7. Phillips curve (2026-12-09; data: phillips_data.js; plan: PHILLIPS_TOOL_PLAN.md) --------- */
+/* Built like the Beveridge tab: the figure, sliders and readout are drawn by the pc*() module (cat.pc).
+   hideUntilData: until the tab is released, the production data.html loads no phillips_data.js, so the
+   tab is left out entirely (not shown as "soon"); mockups/phillips-tool/index.html loads it for review. */
+{
+    id: 'phillips-curve',
+    tab: 'Phillips Curve',
+    requires: ['PC_DATES', 'PC_UV', 'PC_PI', 'PC_EST'],
+    hideUntilData: true,
+    heading: 'The Phillips Curve: Inflation and Labor Market Tightness',
+    prose: [
+        'The Phillips curve relates inflation to how tight the labor market is. When job openings are plentiful relative to the number of people looking for work, employers compete harder for workers, wages rise faster, and higher labor costs pass into prices. Here, tightness is measured by the number of unemployed people per job opening, and inflation by core PCE prices, which leave out food and energy, over the previous 12 months.',
+        'The curve&rsquo;s shape comes from hiring. Firms fill job openings through a frictional matching process, and the rate at which an opening is filled falls as openings multiply relative to the pool of job seekers. Each hire then takes longer and costs more, and firms pass part of that cost into prices. The cost of a hire climbs as openings multiply, so plotted against unemployed people per opening the curve is steep when there are few and flattens toward a floor of about 0.9 percent when there are many. How sharply it bends is set by the curvature of the matching function, &nu;, the same kind of function that shapes the Beveridge curve.',
+        'A move <em>along</em> the curve reflects a change in labor market tightness. A <em>shift</em> of the curve reflects other forces that move inflation at a given tightness, such as expected inflation, &pi;*, or supply shocks to energy, goods or housing costs. The months do not sit on the curve. Inflation is measured over 12 months while tightness is a single month, so measured inflation trails changes in tightness, and other forces push it above or below the curve. A typical month misses the curve by about 0.6 percentage point.',
+        'The curve follows Crust, Lansing and Petrosky-Nadeau (2023), with &gamma; and the constant estimated on the months from December 2000 to May 2026. In early 2022, unemployment was low and job openings were at a record high, which placed the economy on the steep part of the curve. The coral dots show inflation coming down quickly as openings fell, with little rise in unemployment. Since late 2025, the gold dots have moved back up and to the left; the thin line traces the months since November 2025.',
+        '<strong>Try this.</strong> Step back to December 2019. There were 0.87 unemployed people per job opening, a slightly tighter labor market than in October 2026, yet core PCE inflation was 1.5 percent, about 1.4 points below the curve. In October 2026 it was 3.3 percent, 0.5 point above. Now lower the matching curvature &nu; to 0.70. The curve bends more sharply and comes within about 0.3 point of both March 2022 and October 2026, but it puts December 2019 at 3.3 percent, far above what that month delivered. No single curve fits every episode.'
+    ],
+    reference: 'References: den Haan, Ramey and Watson, 2000, &ldquo;Job Destruction and Propagation of Shocks,&rdquo; <em>American Economic Review</em> 90(3); Bok, Petrosky-Nadeau, Valletta and Yilma, 2022, &ldquo;Finding a Soft Landing along the Beveridge Curve,&rdquo; FRBSF Economic Letter 2022-24; Crust, Lansing and Petrosky-Nadeau, 2023, &ldquo;<a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2023/07/reducing-inflation-along-nonlinear-phillips-curve/" target="_blank">Reducing Inflation along a Nonlinear Phillips Curve</a>,&rdquo; FRBSF Economic Letter 2023-17.',
+    hasCountry: false,
+    pc: true,
+    kpis: function () {
+        var i = PC_DATES.length - 1, m = fmtMonthYear(PC_DATES[i] + '-01');
+        var pR = Math.round(PC_PI[i] * 10) / 10, cR = Math.round(pcCurve(1 / PC_UV[i], PC_DEF) * 10) / 10, gap = Math.round((pR - cR) * 10) / 10;
+        return [
+            { value: PC_PI[i].toFixed(1) + '%', label: 'Core PCE inflation', note: m, color: 'navy' },
+            { value: PC_UV[i].toFixed(2), label: 'Unemployed people per job opening', note: m, color: 'teal' },
+            { value: Math.abs(gap).toFixed(1) + '&nbsp;pt', label: gap === 0 ? 'from the curve' : (gap > 0 ? 'above' : 'below') + ' the curve', note: 'typical gap ' + PC_EST.rmse_pt.toFixed(1) + ' pt', color: 'gray' }
+        ];
+    },
+    charts: [],
+    download: { href: 'assets/data/phillips_tool_data.csv', label: 'Download the data (CSV)', note: 'monthly core PCE inflation and unemployed per job opening since December 2000, and the curve' },
+    technical: [
+        { label: 'Model', html: '<p>Following Crust, Lansing and Petrosky-Nadeau (2023), inflation is &pi; = &pi;* + &gamma;/<em>q</em>(&theta;) &minus; <span style="text-decoration:overline">mc</span>, where &theta; = <em>V</em>/<em>U</em> is job openings per unemployed person and <em>q</em>(&theta;) = (&chi;<sup>&minus;&nu;</sup> + &theta;<sup>&nu;</sup>)<sup>&minus;1/&nu;</sup> is the rate at which an opening is filled under the den Haan&ndash;Ramey&ndash;Watson matching function. The hiring cost 1/<em>q</em>(&theta;) rises with tightness, and the matching parameters &chi; and &nu; set its curvature, which the Phillips curve inherits. &gamma; sets how strongly that cost, and so tightness, passes into inflation: it is the slope of the curve with respect to 1/<em>q</em>(&theta;), and with &nu; = 1 the slope of a linear Phillips curve in job openings per unemployed person. &pi;* is expected inflation and <span style="text-decoration:overline">mc</span> a constant. When &gamma; or &nu; changes, the tool resets <span style="text-decoration:overline">mc</span> so the curve keeps its value at the December 2000 to February 2020 average tightness (0.57 openings per unemployed person, or 1.77 unemployed per opening, where the default curve gives 1.82 percent): those two sliders change the curve&rsquo;s shape, and &pi;* moves its level.</p>' },
+        { label: 'Parameters', html: '<p>Expected inflation is fixed at &pi;* = 2 percent. The matching parameters, &chi; = 2.33 and &nu; = 1.15, come from fitting the Beveridge curve over 2007 to 2020 with a monthly separation rate of 3.57 percent. The sensitivity of inflation to tightness, &gamma; = 2.01, and the constant, <span style="text-decoration:overline">mc</span> = 2.01, are then estimated by nonlinear least squares on core PCE inflation from December 2000 to May 2026, where the curve accounts for about 65 percent of the variation. The parameters stay fixed as new months of data arrive. The typical miss (root mean squared error) since December 2000 is 0.6 percentage point. The Beveridge Curve tab uses a different matching function, that of Bok and others (2022), and an earlier version of this curve, fitted in 2023, appears in the December 2026 Economic Post.</p>' },
+        { label: 'Data', html: '<p>Unemployed people per job opening: Current Population Survey (CPS) unemployed divided by Job Openings and Labor Turnover Survey (JOLTS) openings, both from the Bureau of Labor Statistics, from December 2000, when JOLTS begins. Core PCE inflation: the price index for personal consumption expenditures excluding food and energy, Bureau of Economic Analysis, percent change from 12 months earlier. All series are seasonally adjusted. The Federal Reserve&rsquo;s 2 percent goal applies to headline PCE inflation; the line is drawn for reference. The CPS was not collected in October 2025, so that month is missing.</p>' }
+    ]
 }
 
 ]; /* end CATEGORIES */
+/* a tab marked hideUntilData is left out (not shown as "soon") while its data file is not loaded:
+   used to hold a built tab back from the live page (Phillips Curve, 2026-12-09) */
+CATEGORIES = CATEGORIES.filter(function (c) { return !c.hideUntilData || hasData(c); });
 
 /* =====================================================================
    RENDERING
@@ -3081,6 +3122,281 @@ function bevInit(cat) {
     });
 }
 
+/* ---------- Phillips curve tab (2026-12-09; plan: Claude support files/PHILLIPS_TOOL_PLAN.md) ----------
+   Built like the Beveridge tab (bev*), sharing its layout classes, episodes, colours and font. Model (Crust,
+   Lansing and Petrosky-Nadeau 2023; NLPC project estimate_nlpc.m): pi = pi* + gamma / q(theta) - mcbar,
+   q(theta) = (chi^-nu + theta^nu)^(-1/nu), theta = V/U.
+   mcbar is reset with gamma and nu so the curve keeps its value at mean tightness thetabar (the sliders change
+   its shape, pi* its level): pi(theta) = pibar + (pi* - 2) + gamma (1/q(theta) - 1/q(thetabar)). Defaults: the NLPC
+   project's estimate (chi 2.33, nu 1.15, gamma 2.01, mcbar 2.01; NPN 2026-12-09, plan section 14). Data: assets/data/phillips_data.js,
+   written by export_website_phillips.py (NPNs Data Tools). */
+var PC = null;
+var PC_OK = typeof PC_EST !== 'undefined';
+function pcInvQ(th, nu) { return Math.pow(Math.pow(PC_EST.chi, -nu) + Math.pow(th, nu), 1 / nu); }   /* 1 / q(theta), the hiring cost per unit of gamma */
+var PC_DEF = PC_OK ? { g: PC_EST.gamma, nu: PC_EST.nu, ps: PC_EST.pi_star, tb: PC_EST.thetabar } : null;
+if (PC_OK) PC_DEF.pb = PC_EST.pi_star + PC_EST.gamma * pcInvQ(PC_EST.thetabar, PC_EST.nu) - PC_EST.mc_bar;   /* default curve at thetabar */
+function pcCurve(th, s) { return PC_DEF.pb + (s.ps - PC_DEF.ps) + s.g * (pcInvQ(th, s.nu) - pcInvQ(PC_DEF.tb, s.nu)); }
+function pcMon(i) { var d = new Date(PC_DATES[i] + '-01T00:00:00Z'); return d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ' + d.getUTCFullYear(); }
+function pcIsDefault() { return Math.abs(PC.g - PC_DEF.g) < 1e-9 && Math.abs(PC.nu - PC_DEF.nu) < 1e-9 && Math.abs(PC.ps - PC_DEF.ps) < 1e-9; }
+
+function pcHtml(cat) {
+    var sl = function (id, label) {
+        return '<div class="be-slider bev-slider" id="pc-row-' + id + '"><label for="pc-' + id + '"><span id="pc-lab-' + id + '">' + label + '</span>' +
+            '<output id="pc-' + id + '-out" for="pc-' + id + '"></output></label>' +
+            '<input type="range" id="pc-' + id + '" data-k="' + id + '" aria-labelledby="pc-lab-' + id + '"></div>';
+    };
+    return '<figure class="dashboard-chart-card dashboard-figure bev-figure pc-figure" data-chart="pc">' +
+        '<div class="dashboard-figure-head">' +
+        '<div class="chart-controls">' +
+        '<div class="chart-control-group" role="group" aria-label="Month">' +
+        '<span class="chart-control-label">Month</span>' +
+        '<button class="dash-toggle be-step pc-step" data-step="-1" aria-label="Previous month">&lsaquo;</button>' +
+        '<span class="be-month" id="pc-month"></span>' +
+        '<button class="dash-toggle be-step pc-step" data-step="1" aria-label="Next month">&rsaquo;</button></div>' +
+        '</div></div>' +
+        '<div class="bev-grid pc-grid">' +
+        '<p class="be-calc-read bev-read" id="pc-read" aria-live="polite"></p>' +
+        '<div class="bev-panel pc-panel"><p class="bev-panel-h">Move the curve</p>' +
+        sl('g', 'Inflation sensitivity to tightness &gamma;') +
+        sl('n', 'Matching curvature &nu;') +
+        sl('p', 'Expected inflation &pi;*, percent') +
+        '<button class="dash-toggle bev-reset pc-reset" type="button">Reset to default</button>' +
+        '<p class="dashboard-source bev-meta">Defaults: the estimated curve, with &gamma; = 2.01, &nu; = 1.15 (&chi; = 2.33) and &pi;* = 2 percent. &gamma; and &nu; change the curve&rsquo;s shape around average tightness; &pi;* moves it up or down.</p>' +
+        '</div>' +
+        '<div class="dashboard-plot bev-plot" id="pc-plot" role="img" aria-describedby="pc-read"></div>' +
+        '</div>' +
+        '<p class="dashboard-source dashboard-note" id="pc-note"></p>' +
+        '<p class="dashboard-source">Source: Bureau of Labor Statistics and Bureau of Economic Analysis via FRED (JOLTS, Current Population Survey, PCE price index); author&rsquo;s calculations.</p>' +
+        '<div class="dash-advanced"><button class="dash-advanced-toggle" aria-expanded="false" data-target="advctl_pc">' +
+        '<span class="dash-advanced-gear" aria-hidden="true">⚙</span><span class="dash-advanced-label">Chart options</span>' +
+        '<span class="dash-advanced-caret" aria-hidden="true">▾</span></button>' +
+        '<div class="dash-advanced-body" id="advctl_pc" hidden><div class="chart-controls dash-advanced-rail">' +
+        '<div class="chart-control-group" role="group" aria-label="Axes" id="pc-ax-group"><span class="chart-control-label">Axes</span>' +
+        '<button class="dash-toggle pc-ax active" data-ax="full" aria-pressed="true">Full range</button>' +
+        '<button class="dash-toggle pc-ax" data-ax="zoom" aria-pressed="false">Tight end (0.4&ndash;2.5)</button></div>' +
+        '</div></div></div>' +
+        '<div class="dash-share-row">' +
+        '<button class="dash-share pc-link" title="Copy a link that reopens this view"><span class="dash-share-text">Copy link to this view</span></button>' +
+        '<button class="dash-share pc-png" title="Download this chart as a PNG image">Download PNG</button>' +
+        '</div></figure>';
+}
+
+function pcSetSliders() {
+    var g = document.getElementById('pc-g'), n = document.getElementById('pc-n'), p = document.getElementById('pc-p');
+    g.min = 0.2; g.max = 4; g.step = 0.01; g.value = PC.g;
+    n.min = 0.3; n.max = 4; n.step = 0.02; n.value = PC.nu;
+    p.min = 0; p.max = 5; p.step = 0.05; p.value = PC.ps;
+    pcOutputs();
+}
+function pcOutputs() {
+    var set = function (id, t, said) { var o = document.getElementById('pc-' + id + '-out'), i = document.getElementById('pc-' + id); o.textContent = t; i.setAttribute('aria-valuetext', said || t); };
+    var rel = function (v, d, up, down) { return Math.abs(v - d) < 0.005 ? ', default' : v > d ? up : down; };
+    set('g', PC.g.toFixed(2), 'gamma ' + PC.g.toFixed(2) + rel(PC.g, PC_DEF.g, ', more sensitive than default', ', less sensitive than default'));
+    set('n', PC.nu.toFixed(2), 'nu ' + PC.nu.toFixed(2) + rel(PC.nu, PC_DEF.nu, ', above default', ', below default'));
+    set('p', PC.ps.toFixed(2) + '%', 'expected inflation ' + PC.ps.toFixed(2) + ' percent');
+}
+var pcReadTimer = null;
+function pcReadout() {
+    var i = PC.idx, uv = PC_UV[i], th = 1 / uv, p = PC_PI[i];
+    var cR = Math.round(pcCurve(th, PC) * 10) / 10, pR = Math.round(p * 10) / 10, gap = Math.round((pR - cR) * 10) / 10;
+    var who = pcIsDefault() ? 'the curve' : 'your curve';
+    var html = 'In <b>' + fmtMonthYear(PC_DATES[i] + '-01') + '</b> there were <b>' + uv.toFixed(2) + '</b> unemployed people per job opening. ' +
+        'At that tightness, ' + who + ' is at <b>' + cR.toFixed(1) + '%</b>; core PCE inflation was <b>' + pR.toFixed(1) + '%</b>' +
+        (gap === 0 ? ', on the curve.' : ', <b>' + Math.abs(gap).toFixed(1) + ' point' + (Math.abs(gap) === 1 ? '' : 's') + ' ' + (gap < 0 ? 'below' : 'above') + '</b> it.') +
+        ' <span class="pc-miss">Months typically sit about ' + PC_EST.rmse_pt.toFixed(1) + ' point off the curve.</span>';
+    clearTimeout(pcReadTimer);
+    pcReadTimer = setTimeout(function () { document.getElementById('pc-read').innerHTML = html; }, 120);
+    document.getElementById('pc-month').textContent = pcMon(i);
+}
+function pcNote() {
+    return 'Note: Each dot is one month since December 2000; grey dots are 2018 to February 2022. The thin line joins the months since November 2025. ' +
+        'The ringed dot is the selected month; the dotted line runs to the curve&rsquo;s value at the same tightness (hollow ring). ' +
+        'The horizontal line marks 2 percent, the Federal Reserve&rsquo;s goal for headline PCE inflation.';
+}
+
+/* The Beveridge tab's episodes (B&P Chart 3 colours, opacities, marker areas), without the pre-2000 months */
+var PC_EP = [
+    { key: 'other', name: '2018–Feb 2022', hover: '2018 to February 2022', from: '2018-01', to: '2022-02', color: '#B2B2B2', op: 0.35, area: 15, legend: false, edge: '#9a9a9a' },
+    { key: 'normal', name: 'Normal times', hover: 'Normal times (Dec 2000 to Dec 2017)', from: '2000-12', to: '2017-12', color: '#00837E', op: 0.6, area: 35, edge: '#005F5B' },
+    { key: 'steep', name: 'Steep tradeoff times', hover: 'Steep tradeoff (Mar 2022 to Dec 2024)', from: '2022-03', to: '2024-12', color: '#DA6B5C', op: 0.9, area: 35 },
+    { key: 'recent', name: 'Recent (since Jan. 2025)', hover: 'Recent (since Jan 2025)', from: '2025-01', to: '9999-12', color: '#F0B921', op: 0.9, area: 35, edge: '#9A7600' }];
+function pcEp(k) {
+    var d = PC_DATES[k];
+    for (var e = 0; e < PC_EP.length; e++) if (d >= PC_EP[e].from && d <= PC_EP[e].to) return PC_EP[e];
+    return PC_EP[0];
+}
+if (PC_OK && document.fonts && document.fonts.load) document.fonts.load('16px Figtree').then(function () { if (PC) pcDraw(); }).catch(function () {});
+
+function pcFigure(el) {
+    var s = PC, narrow = plNarrow(), n = PC_DATES.length, i = s.idx;
+    var X = function (j) { return PC_UV[j]; };
+    var xr = s.ax === 'zoom' ? [0.4, 2.5] : [0, 7], yr = [0, 6];
+    var grid = el.parentNode, stacked = window.matchMedia('(max-width: 900px)').matches;
+    var avail = stacked ? (grid.clientWidth || 700) : (grid.clientWidth - 280 - 32), ml = 48, mr = 18, ratio = 1.33;
+    var plotW = avail - ml - mr, plotH;
+    if (narrow) plotH = Math.round(plotW / 0.95);
+    else { plotH = Math.round(plotW / ratio); if (plotH > 560) { plotH = 560; plotW = Math.round(ratio * plotH); } }
+    var k = Math.max(1.0, Math.min(1.7, plotW / 390));
+    var dia = function (area) { return Math.sqrt(area) * k; };
+    var fsc = Math.max(0.72, Math.min(1, plotW / 638)), fs = function (px) { return Math.round(px * fsc); };
+    var ht = '<b>%{customdata[1]}</b><br>Unemployed per opening %{customdata[2]}<br>Openings per unemployed %{customdata[3]}<br>Core PCE inflation %{y:.2f}%<extra></extra>';
+    var cd = function (j) { return [j, fmtMonthYear(PC_DATES[j] + '-01'), PC_UV[j].toFixed(2), (1 / PC_UV[j]).toFixed(2)]; };
+    var eps = PC_EP.map(function (e, r) {
+        var ix = [];
+        for (var j = 0; j < n; j++) if (pcEp(j) === e) ix.push(j);
+        return { type: 'scatter', mode: 'markers', name: e.name, legendrank: 1 + r, showlegend: e.legend !== false, cliponaxis: true,
+            x: ix.map(X), y: ix.map(function (j) { return PC_PI[j]; }), customdata: ix.map(cd),
+            marker: { size: dia(e.area), color: e.color, opacity: e.op, line: e.edge ? { color: e.edge, width: 0.75 } : { width: 0 } },
+            hovertemplate: ht.replace('<extra>', '<br><i>' + e.hover + '</i><extra>') };
+    });
+    /* the curve on a tightness grid, drawn in whichever unit the x-axis uses */
+    var cx = [], cy = [];
+    for (var lt = Math.log(0.1); lt <= Math.log(4); lt += 0.01) {
+        var th = Math.exp(lt), xv = 1 / th;
+        if (xv < xr[0] - 0.05 || xv > xr[1] + 0.05) continue;
+        cx.push(xv); cy.push(pcCurve(th, s));
+    }
+    var cname = pcIsDefault() ? 'Phillips curve' : 'Your Phillips curve';
+    var xi = X(i), pi = PC_PI[i], ci = pcCurve(1 / PC_UV[i], s), ep = pcEp(i);
+    /* months since November 2025: the path the December 2026 Post describes */
+    var p0 = PC_DATES.indexOf('2025-11'), path = [];
+    if (p0 >= 0) for (var q = p0; q < n; q++) path.push(q);
+    var m22 = PC_DATES.indexOf('2022-03');
+    var data = [eps[0], eps[1],
+        { type: 'scatter', mode: 'lines', name: cname, legendrank: 0, x: cx, y: cy,
+          line: { color: BEV_CURVE, width: 4 * k }, hovertemplate: cname + '<br>Unemployed per opening %{x:.2f}<br>Core PCE inflation %{y:.1f}%<extra></extra>' },
+        eps[2], eps[3],
+        { type: 'scatter', mode: 'lines', showlegend: false, hoverinfo: 'skip', x: path.map(X), y: path.map(function (j) { return PC_PI[j]; }),
+          line: { color: '#7A5D00', width: 1.6 } },
+        { type: 'scatter', mode: 'lines', showlegend: false, hoverinfo: 'skip', x: [xi, xi], y: [pi, ci],
+          line: { color: '#5b5b5b', width: 1.4, dash: 'dot' } },
+        { type: 'scatter', mode: 'markers', showlegend: false, hoverinfo: 'skip', x: [X(m22)], y: [PC_PI[m22]],
+          marker: { size: dia(175), color: '#DA6B5C', line: { width: 0 } } },
+        { type: 'scatter', mode: 'markers', showlegend: false, hoverinfo: 'skip', x: [xi], y: [pi],
+          marker: { size: dia(200), color: ep.color, line: { color: BEV_RING, width: 2.5 * k } } },
+        { type: 'scatter', mode: 'markers', showlegend: false, hoverinfo: 'skip', x: [xi], y: [ci],
+          marker: { size: dia(80), color: 'rgba(0,0,0,0)', line: { color: BEV_CURVE, width: 2.5 * k } } }
+    ];
+    var inX = function (x) { return x >= xr[0] && x <= xr[1]; };
+    var lab = function (j, opt) {
+        var x = X(j), right = x > xr[0] + 0.62 * (xr[1] - xr[0]), name = (opt && opt.short) ? pcMon(j) : fmtMonthYear(PC_DATES[j] + '-01');
+        var r = (opt && opt.flip) ? !right : right;
+        return { x: x, y: PC_PI[j], text: r ? name + ' →' : '← ' + name, showarrow: false,
+            xanchor: r ? 'right' : 'left', xshift: (r ? -1 : 1) * (dia(opt && opt.small ? 35 : 200) / 2 + 5), yanchor: 'middle', yshift: (opt && opt.dy) || 0,
+            font: { size: fs(opt && opt.small ? 14 : 16), color: PL.ink }, bgcolor: 'rgba(255,255,255,0.9)' };
+    };
+    var ann = [
+        { xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', xshift: -6, yshift: 8, showarrow: false,
+          text: 'Core PCE inflation (% from a year earlier)', font: { size: fs(17), color: PL.ink } },
+        { xref: 'paper', x: 0.01, y: 2, xanchor: 'left', yanchor: 'bottom', yshift: 2, showarrow: false, text: '2 percent', font: { size: fs(14), color: '#5b5b5b' } }
+    ];
+    if (inX(xi)) ann.push(lab(i));
+    if (i !== m22 && inX(X(m22))) ann.push(lab(m22));
+    /* in the full frame the label would sit on the cluster */
+    if (p0 >= 0 && i !== p0 && inX(X(p0)) && s.ax === 'zoom') ann.push(lab(p0, { small: true, dy: -10 }));
+    if (!inX(xi)) ann.push({ xref: 'paper', yref: 'paper', x: 1, y: 1, xanchor: 'right', yanchor: 'bottom', yshift: 8, showarrow: false,
+        text: fmtMonthYear(PC_DATES[i] + '-01') + ' is outside this view', font: { size: fs(14), color: BEV_RING } });
+    var nLeg = data.filter(function (t) { return t.showlegend !== false; }).length;
+    var leg, mt = 44, mb = 66;
+    if (narrow) {
+        mb = 56 + nLeg * 22;
+        leg = { orientation: 'v', x: 0, y: -70 / plotH, xanchor: 'left', yanchor: 'top', font: { size: fs(17) }, traceorder: 'normal', itemsizing: 'constant' };
+    } else {
+        /* upper right, as the Beveridge tab */
+        leg = { orientation: 'v', x: 0.99, y: 0.99, xanchor: 'right', yanchor: 'top', bgcolor: 'rgba(255,255,255,0.7)', borderwidth: 0,
+                font: { size: fs(17) }, traceorder: 'normal', itemwidth: 40, itemsizing: 'constant' };
+    }
+    var axis = { gridcolor: '#dcdcdc', zeroline: false, showline: true, linecolor: '#333', linewidth: 1.2,
+                 ticks: 'outside', ticklen: 6, tickcolor: '#333', tickfont: { size: fs(18), color: PL.ink }, fixedrange: true };
+    var layout = {
+        autosize: false, width: plotW + ml + mr, height: plotH + mt + mb,
+        font: { family: BEV_FONT, size: 14, color: PL.ink },
+        margin: { l: ml, r: mr, t: mt, b: mb }, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+        showlegend: true, hovermode: 'closest', legend: leg,
+        xaxis: Object.assign({ range: xr, dtick: s.ax === 'zoom' ? 0.5 : 1,
+            title: { text: 'Unemployed people per job opening', font: { size: fs(17), color: PL.ink }, standoff: 10 } }, axis),
+        yaxis: Object.assign({ range: yr, dtick: 1 }, axis),
+        annotations: ann,
+        shapes: [{ type: 'rect', xref: 'paper', yref: 'paper', x0: 0, y0: 0, x1: 1, y1: 1, line: { color: '#dcdcdc', width: 1 }, layer: 'below' },
+                 { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 2, y1: 2, line: { color: '#5b5b5b', width: 1.5 }, layer: 'below' }]
+    };
+    return { data: data, layout: layout };
+}
+function pcDraw() {
+    var el = document.getElementById('pc-plot');
+    if (!el || el.offsetParent === null) return;
+    var f = pcFigure(el);
+    Plotly.react(el, f.data, f.layout, PL_CFG);
+    var s = PC, i = s.idx;
+    el.setAttribute('aria-label', 'Scatter of monthly core PCE inflation against unemployed people per job opening since December 2000, with the Phillips curve (' +
+        (pcIsDefault() ? 'default' : 'moved') + ', inflation sensitivity to tightness ' + s.g.toFixed(2) + ', matching curvature ' + s.nu.toFixed(2) + ', expected inflation ' + s.ps.toFixed(2) + ' percent). Selected month ' +
+        fmtMonthYear(PC_DATES[i] + '-01') + '. The readout above gives the result.');
+    document.getElementById('pc-note').innerHTML = pcNote();
+    if (!el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.on('plotly_click', function (ev) {
+            var p = ev.points && ev.points[0];
+            if (!p || !p.customdata || p.customdata[0] == null) return;
+            pcSelect(p.customdata[0]);
+            ga('phillips_select_month', { month: PC_DATES[PC.idx], source: 'chart', category: 'phillips-curve' });
+        });
+    }
+    pcReadout();
+}
+function pcSelect(i) { PC.idx = Math.max(0, Math.min(PC_DATES.length - 1, i)); pcDraw(); }
+function pcSetAx(ax) {
+    PC.ax = ax;
+    document.querySelectorAll('.pc-figure .pc-ax').forEach(function (b) { var on = b.dataset.ax === PC.ax; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    pcDraw();
+}
+function pcHash() {
+    var s = PC, p = [];
+    if (Math.abs(s.g - PC_DEF.g) > 1e-9) p.push('gam=' + s.g.toFixed(2));
+    if (Math.abs(s.nu - PC_DEF.nu) > 1e-9) p.push('nu=' + s.nu.toFixed(2));
+    if (Math.abs(s.ps - PC_DEF.ps) > 1e-9) p.push('pis=' + s.ps.toFixed(2));
+    if (s.idx !== PC_DATES.length - 1) p.push('m=' + PC_DATES[s.idx]);
+    if (s.ax !== (plNarrow() ? 'zoom' : 'full')) p.push('ax=' + s.ax);
+    return '#phillips-curve' + (p.length ? '?' + p.join('&') : '');
+}
+function pcInit(cat) {
+    PC = { g: PC_DEF.g, nu: PC_DEF.nu, ps: PC_DEF.ps, ax: 'full', idx: PC_DATES.length - 1 };
+    /* keys gam, nu, pis, m, ax (never s: the shell's smoothing key) */
+    var q = parseHash(location.hash).params, num = function (x, lo, hi, dflt) { var v = parseFloat(x); return isNaN(v) ? dflt : Math.max(lo, Math.min(hi, v)); };
+    PC.g = num(q.gam, 0.2, 4, PC.g); PC.nu = num(q.nu, 0.3, 4, PC.nu); PC.ps = num(q.pis, 0, 5, PC.ps);
+    if (q.m && PC_DATES.indexOf(q.m) >= 0) PC.idx = PC_DATES.indexOf(q.m);
+    PC.ax = q.ax === 'zoom' || q.ax === 'full' ? q.ax : (plNarrow() ? 'zoom' : 'full');   /* phones open on the tight end (design review) */
+    var root = document.querySelector('#panel-' + cat.id + ' .pc-figure');
+    root.querySelectorAll('.pc-ax').forEach(function (b) { b.addEventListener('click', function () { pcSetAx(b.dataset.ax); }); });
+    root.querySelectorAll('.pc-step').forEach(function (b) { b.addEventListener('click', function () { pcSelect(PC.idx + parseInt(b.dataset.step, 10)); ga('phillips_select_month', { month: PC_DATES[PC.idx], source: 'stepper', category: 'phillips-curve' }); }); });
+    var adjT = null;
+    ['g', 'n', 'p'].forEach(function (k) {
+        document.getElementById('pc-' + k).addEventListener('input', function (e) {
+            var x = parseFloat(e.target.value);
+            if (k === 'g') PC.g = x; else if (k === 'n') PC.nu = x; else PC.ps = x;
+            pcOutputs(); pcDraw();
+            clearTimeout(adjT); adjT = setTimeout(function () { ga('phillips_adjust', { input: { g: 'sensitivity', n: 'curvature', p: 'expected_inflation' }[k], category: 'phillips-curve' }); }, 800);
+        });
+    });
+    root.querySelector('.pc-reset').addEventListener('click', function () {
+        PC.g = PC_DEF.g; PC.nu = PC_DEF.nu; PC.ps = PC_DEF.ps; pcSetSliders(); pcDraw(); ga('phillips_reset', { category: 'phillips-curve' });
+    });
+    root.querySelector('.pc-link').addEventListener('click', function (e) {
+        var url = shareUrl(pcHash());
+        history.replaceState(null, '', pcHash());
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+        var t = e.currentTarget.querySelector('.dash-share-text'); t.textContent = 'Link copied'; setTimeout(function () { t.textContent = 'Copy link to this view'; }, 1800);
+    });
+    root.querySelector('.pc-png').addEventListener('click', function () {
+        var L = document.getElementById('pc-plot').layout;
+        Plotly.downloadImage(document.getElementById('pc-plot'), { format: 'png', filename: 'phillips-curve', width: 1200, height: Math.round(1200 * L.height / L.width) });
+    });
+    pcSetSliders();
+    pcSetAx(PC.ax);
+    window.addEventListener('resize', function () {
+        clearTimeout(PC.rt); PC.rt = setTimeout(function () { if (PC) pcDraw(); }, 150);
+    });
+}
+
 function panelHtml(cat) {
     var body;
     // Explicit "coming soon", OR a category whose data file failed to load:
@@ -3098,7 +3414,7 @@ function panelHtml(cat) {
         // Multi-chart categories can show one chart at a time (chartToggle); the
         // rest are hidden until selected. Single-chart categories render as before.
         var multi = cat.chartToggle && cat.charts.length > 1;
-        var charts = cat.bev ? bevHtml(cat) : cat.charts.map(function (c, i) { return chartCardHtml(cat, c, multi && i > 0); }).join('');
+        var charts = cat.bev ? bevHtml(cat) : cat.pc ? pcHtml(cat) : cat.charts.map(function (c, i) { return chartCardHtml(cat, c, multi && i > 0); }).join('');
         var dl = cat.download
             ? '<p class="dashboard-download"><a href="' + cat.download.href + '" download>' + cat.download.label + '</a>' +
               (cat.download.note ? ' &middot; ' + cat.download.note : '') + '</p>'
@@ -3763,6 +4079,7 @@ function activate(catId, fromHash) {
         built[catId] = true;
         if (cat.calculator) becInit(cat);
         if (cat.bev) bevInit(cat);
+        if (cat.pc) pcInit(cat);
     } else if (built[catId]) {
         // ensure correct sizing after being unhidden
         cat.charts.forEach(function (chartSpec) {
@@ -3772,6 +4089,7 @@ function activate(catId, fromHash) {
         });
         if (cat.calculator) becCountry(state[catId].country);
         if (cat.bev) bevDraw();
+        if (cat.pc) pcDraw();
     }
     if (!fromHash) history.replaceState(null, '', '#' + catId);
     ga('select_category', { category: catId, page: 'data' });

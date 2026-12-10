@@ -24,7 +24,7 @@
     <!-- Figtree: the Beveridge Curve chart's type (nearest open font to the B&P charts' Greycliff CF) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="assets/data-dashboard.css?v=10.10">
+    <link rel="stylesheet" href="assets/data-dashboard.css?v=10.12">
     <!-- BEGIN GENERATED: data-jsonld (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
     <script type="application/ld+json">
     {
@@ -213,6 +213,34 @@
                 "encodingFormat": "text/csv",
                 "contentUrl": "https://npetroskynadeau.github.io/assets/data/beveridge_tool_data.csv"
               }
+            },
+            {
+              "@type": "Dataset",
+              "name": "Phillips Curve (United States, monthly)",
+              "description": "Monthly U.S. core PCE inflation and unemployed people per job opening since December 2000 (JOLTS), with a nonlinear Phillips curve in which inflation depends on labor market tightness through the curvature of the matching function, following Crust, Lansing and Petrosky-Nadeau (2023), FRBSF Economic Letter 2023-17.",
+              "url": "https://npetroskynadeau.github.io/data.html#phillips-curve",
+              "creator": {
+                "@id": "https://npetroskynadeau.github.io/#person"
+              },
+              "temporalCoverage": "2000-12/2026-10",
+              "spatialCoverage": [
+                {
+                  "@type": "Country",
+                  "name": "United States"
+                }
+              ],
+              "variableMeasured": [
+                "Core PCE inflation",
+                "Unemployed people per job opening",
+                "Job openings per unemployed person",
+                "Model Phillips curve"
+              ],
+              "isAccessibleForFree": true,
+              "distribution": {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://npetroskynadeau.github.io/assets/data/phillips_tool_data.csv"
+              }
             }
           ]
         }
@@ -319,6 +347,13 @@
         <p class="ins-card-takeaway">Compare job openings and unemployment since 1948 with a model Beveridge curve you can shift and bend.</p></div>
       <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
     </a>
+    <a class="ins-card" href="#phillips-curve" aria-labelledby="topic-6 question-6">
+      <img class="catalog-chart" src="assets/charts/data-tiles/phillips-curve.png" width="1272" height="552" alt="Monthly U.S. core PCE inflation against unemployed people per job opening since December 2000, with the Phillips curve.">
+      <div><h2 class="ins-card-title" id="topic-6">Phillips Curve</h2>
+        <p class="catalog-question" id="question-6">How much does a tight labor market push up inflation?</p>
+        <p class="ins-card-takeaway">Compare core inflation with labor market tightness since 2000, and reshape the Phillips curve through the labor market&rsquo;s matching function.</p></div>
+      <span class="catalog-link">Explore dashboard <span aria-hidden="true">→</span></span>
+    </a>
   </div>
   <!-- BEGIN GENERATED: data-latest (Claude support files/data_tiles_build/build_data_seo.py; never edit by hand) -->
   <section class="data-latest" aria-labelledby="data-latest-title">
@@ -330,6 +365,7 @@
       <li><a href="#aging-participation">Demographic Composition</a>. U.S. participation was 61.6% in July 2026. Had the age mix of the population stayed as it was in January 2000, it would have been 66.4%: aging leaves the rate 4.8 percentage points lower. <a class="data-latest-csv" href="assets/data/demographic_cells_data.csv" download>CSV</a></li>
       <li><a href="#unemployment-flows">Unemployment Flows</a>. In October 2026, U.S. unemployment was 4.1%. That month, 48.0% of the previous month's unemployed left unemployment, and 2.1% of those not unemployed entered it. <a class="data-latest-csv" href="assets/data/urate_flows_data.csv" download>CSV</a></li>
       <li><a href="#beveridge-curve">Beveridge Curve</a>. In October 2026, there were 1.09 job openings per unemployed person in the United States: a vacancy rate of 4.5% of the labor force against unemployment of 4.1%. <a class="data-latest-csv" href="assets/data/beveridge_tool_data.csv" download>CSV</a></li>
+      <li><a href="#phillips-curve">Phillips Curve</a>. In October 2026, core PCE inflation was 3.3% in the United States, with 0.91 unemployed people per job opening; the Phillips curve puts inflation at 2.8% at that tightness, 0.5 percentage point above it. <a class="data-latest-csv" href="assets/data/phillips_tool_data.csv" download>CSV</a></li>
     </ul>
   </section>
   
@@ -404,9 +440,10 @@
     <script src="assets/data/demographic_cells_data.js"></script>
     <script src="assets/data/urate_flows_data.js"></script>
     <script src="assets/data/beveridge_data.js"></script>
+    <script src="assets/data/phillips_data.js"></script>
 
     <!-- Dashboard shell + category registry -->
-    <script src="assets/data-dashboard.js?v=10.10"></script>
+    <script src="assets/data-dashboard.js?v=10.12"></script>
     </template>
     <script>
         function loadRequestedDashboard() {

@@ -32,7 +32,7 @@
 .dashboard-tabs-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.1rem;
     padding: 0.35rem 0;
 }
 
@@ -41,9 +41,9 @@
     background: transparent;
     border: none;
     border-bottom: 3px solid transparent;
-    padding: 0.6rem 0.55rem;
+    padding: 0.6rem 0.45rem;
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 0.88rem; /* seven tabs fit on one line from 1300px (2026-12-09) */
     font-weight: 500;
     color: #555;
     cursor: pointer;
@@ -87,7 +87,7 @@
 #topicChoices button:hover, #topicChoices button:focus-visible { background: #f0f4f9; }
 #topicChoices button[aria-current="true"] { color: #2c5aa0; font-weight: 700; background: #eaf0f8; }
 #topicChoices button[aria-current="true"]::after { content: "✓"; float: right; }
-@media (max-width: 1159px) {
+@media (max-width: 1299px) { /* the full tab row needs the 1,236px content width; narrower, the Change topic menu */
     .dashboard-tabs-row { display: none; }
     .dashboard-tabs > .container { justify-content: space-between; }
     .topic-trigger {
@@ -742,3 +742,9 @@
 .dashboard-panel .dashboard-prose,
 .dashboard-panel .dashboard-detail-box,
 .dashboard-panel .be-calc-read { max-width: none; }
+
+/* Phillips Curve tab (2026-12-09): reuses the Beveridge layout (.bev-grid, .bev-panel, .bev-read), three sliders as there */
+.pc-miss { color: #666; }
+@media (max-width: 600px) {
+  .pc-figure .pc-step { min-width: 44px; min-height: 44px; }
+}
