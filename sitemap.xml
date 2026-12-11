@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- last build: 2026-12-04 -->
+<!-- last build: 2026-12-11 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://npetroskynadeau.github.io/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -15,7 +15,7 @@
   </url>
   <url>
     <loc>https://npetroskynadeau.github.io/insights.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://npetroskynadeau.github.io/posts/</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -97,6 +97,11 @@
   <url>
     <loc>https://npetroskynadeau.github.io/notes/2026-01.html</loc>
     <lastmod>2026-05-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://npetroskynadeau.github.io/posts/2026-12-11-back-up-phillips-curve.html</loc>
+    <lastmod>2026-12-11</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
