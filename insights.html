@@ -21,6 +21,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <link rel="stylesheet" href="styles.css">
+    <style>
+        #video-job-endings { scroll-margin-top: 90px; }
+        #video-job-endings .video-tile-top { align-items: flex-start; }
+        #video-job-endings .video-tile-media { width: 100%; }
+        #video-job-endings .video-play-btn span {
+            position: absolute;
+            top: 19%;
+            transform: translateY(-50%);
+            font-size: 0.75em;
+        }
+        @media (max-width: 900px) {
+            #video-job-endings { flex-basis: 100%; padding: 0.75rem; }
+            #video-job-endings .video-tile-top { flex-direction: column; gap: 1.25rem; }
+            #video-job-endings .video-tile-media { flex: none; max-width: 520px; align-self: center; }
+        }
+    </style>
     <link rel="canonical" href="https://npetroskynadeau.github.io/insights.html">
 
     <!-- Google Analytics 4 -->
@@ -190,6 +206,22 @@
 
                 <div class="tiles-container">
                     <div class="tiles-scroll video-tiles-scroll">
+                        <div class="video-tile" id="video-job-endings">
+                            <div class="video-tile-top">
+                                <div class="video-tile-media">
+                                    <video src="assets/videos/endings_05_animated_mobile.mp4" poster="assets/videos/endings_05_poster.png" muted loop playsinline preload="metadata" aria-label="Why Are Fewer Jobs Ending? In 30 states, the quarterly job ending rate fell from 15.9% of private employment in 2019 to 13.8% in the year through September 2025. Jobs spanning one or two quarters accounted for 89% of the decline. Among jobs that began and ended in the same quarter, endings fell from 52.7 to 40.5 per 1,000 private jobs. With lower hiring and the 2019 share of hires ending that quickly, the estimate is 45.3. Slower hiring can leave fewer jobs to end quickly. Source: Census Quarterly Workforce Indicators, seasonally adjusted."></video>
+                                    <button class="video-play-btn" aria-label="Play Why Are Fewer Jobs Ending?"><span aria-hidden="true">&#9654;</span></button>
+                                </div>
+                                <div class="note-content">
+                                    <h3>Why Are Fewer Jobs Ending?</h3>
+                                    <p>In 30 states, the share of private jobs ending each quarter fell from 15.9% in 2019 to 13.8% in the year through September 2025. Jobs spanning just one or two quarters accounted for 89% of that decline.</p>
+                                    <p>Why? Fewer hires mean fewer jobs that can end quickly. Holding the share of hires leaving in the same quarter at its 2019 level, slower hiring accounts for over half the decline in the same-quarter separation rate.</p>
+                                    <p>Source: U.S. Census Bureau, Quarterly Workforce Indicators, seasonally adjusted.</p>
+                                    <p class="note-date">December 2026 &middot; Labor Market Insights</p>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="video-tile" id="video-aging-participation">
                             <div class="video-tile-top">
                                 <div class="video-tile-media">
